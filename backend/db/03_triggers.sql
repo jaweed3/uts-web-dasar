@@ -35,7 +35,7 @@ BEGIN
   INSERT INTO log_stok_pakan (
     id_pakan, stok_sebelum, stok_sesudah, keterangan
   ) VALUES ( NEW.id_pakan, v_sebelum, v_sebelum - NEW.jumlah_pakan_kg,
-  CONCAT('Pemberian #', NEW.id_beri, ' - Kandang', NEW.KANDANG));
+  CONCAT('Pemberian #', NEW.id_beri, ' - Kandang ', NEW.KANDANG));
 END//  
 
 

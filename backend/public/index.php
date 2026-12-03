@@ -25,6 +25,8 @@ $riwayatController = new RiwayatStokController();
 try {
     if ($method === 'GET' && $path === '/pakan') {
         $pakanController->index();
+    } elseif ($method === 'POST' && $path === '/pakan') {
+        $pakanController->store();
     } elseif ($method === 'GET' && preg_match('#^/pakan/(\d+)$#', $path, $m)) {
         $pakanController->show((int) $m[1]);
     } elseif ($method === 'PUT' && preg_match('#^/pakan/(\d+)$#', $path, $m)) {

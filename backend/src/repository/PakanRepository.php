@@ -17,6 +17,22 @@ class PakanRepository
         );
     }
 
+    public function create(string $namaPakan, float $stokKg): array
+    {
+        Database::run(
+            'INSERT INTO pakan (nama_pakan, stok_kg) VALUES (?, ?)',
+            [$namaPakan, $stokKg]
+        );
+
+        $id = (int) Database::conn()->lastInsertId();
+
+        return $this->find($id) ?? [
+            'id_pakan'   => $id,
+            'nama_pakan' => $namaPakan,
+            'stok_kg'    => $stokKg,
+        ];
+    }
+
     public function update(int $id, ?string $namaPakan, ?float $tambahStok): void
     {
         Database::run(

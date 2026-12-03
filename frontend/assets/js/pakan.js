@@ -103,7 +103,7 @@
         <button type="button" data-action="edit" data-id="${item.id_pakan}"
           class="rounded-lg px-2 py-1.5 text-[11.5px] font-bold text-blue-600 transition hover:bg-blue-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">Edit</button>
         <button type="button" data-action="stock" data-id="${item.id_pakan}"
-          class="rounded-lg px-2 py-1.5 text-[11.5px] font-bold text-brand-700 transition hover:bg-brand-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600">Stok Masuk</button>
+          class="rounded-lg px-2 py-1.5 text-[11.5px] font-bold text-[#595959] transition hover:bg-[#f2f2f2] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#595959]">Stok Masuk</button>
         <button type="button" data-action="delete" data-id="${item.id_pakan}"
           class="rounded-lg px-2 py-1.5 text-[11.5px] font-bold text-rose-600 transition hover:bg-rose-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">Hapus</button>
       </div>
@@ -178,7 +178,7 @@
         title: "Belum ada pakan",
         text: "Tambahkan jenis pakan pertama supaya stok dan catatan harian bisa dikelola.",
         action:
-          '<button type="button" data-empty-add class="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-brand-700 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-brand-800">Tambah pakan</button>',
+          '<button type="button" data-empty-add class="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#3f3f3f] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#2b2b2b]">Tambah pakan</button>',
       });
       if (countElement) {
         countElement.textContent = "0 jenis pakan";

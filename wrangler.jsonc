@@ -1,0 +1,29 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sikandang",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-03",
+  "assets": {
+    "directory": "./frontend",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "sikandang-db",
+      "database_id": "1049249b-bf40-4891-9e71-4d9da42c841b"
+    }
+  ],
+  "routes": [
+    {
+      "pattern": "pemweb.wedjaw.my.id",
+      "custom_domain": true
+    }
+  ],
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  }
+}

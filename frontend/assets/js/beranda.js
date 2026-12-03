@@ -151,7 +151,7 @@
           <p class="mt-2 text-[11px] font-medium text-[#7f7f7f]">${meta.note}</p>
         </div>
 
-        <a href="pakan.html" class="mt-4 inline-flex w-fit items-center gap-1 text-[11px] font-bold text-brand-700 transition hover:gap-2 hover:text-brand-800">
+        <a href="pakan.html" class="mt-4 inline-flex w-fit items-center gap-1 text-[11px] font-bold text-[#595959] transition hover:gap-2 hover:text-[#2b2b2b]">
           Kelola pakan
           <svg viewBox="0 0 24 24" fill="none" class="h-3.5 w-3.5" aria-hidden="true">
             <path d="M5 12h14m-5-5 5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -173,7 +173,7 @@
             title: "Belum ada data pakan",
             text: "Tambahkan jenis pakan terlebih dahulu supaya stok bisa dipantau dari beranda.",
             action:
-              '<a href="pakan.html" class="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-brand-700 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-brand-800">Tambah pakan</a>',
+              '<a href="pakan.html" class="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#3f3f3f] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#2b2b2b]">Tambah pakan</a>',
           })}
         </div>
       `;
@@ -193,7 +193,7 @@
         title: "Belum ada catatan harian",
         text: "Catat pemberian pakan dan panen telur pertama untuk kandangmu.",
         action:
-          '<a href="catatan-harian.html" class="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-brand-700 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-brand-800">Buat catatan</a>',
+          '<a href="catatan-harian.html" class="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#3f3f3f] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#2b2b2b]">Buat catatan</a>',
       });
       return;
     }

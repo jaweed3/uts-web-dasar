@@ -160,7 +160,7 @@
 
     if (item) {
       hintElement.textContent = `Sisa stok ${UI.formatNumber(item.stok_kg)} kg`;
-      hintElement.className = "mt-1 text-[11px] font-semibold text-brand-700";
+      hintElement.className = "mt-1 text-[11px] font-semibold text-[#595959]";
     } else {
       hintElement.textContent = fallbackText;
       hintElement.className = "mt-1 text-[11px] text-[#7f7f7f]";
@@ -247,7 +247,7 @@
         title: "Belum ada catatan harian",
         text: "Isi form di atas untuk mencatat pemberian pakan dan panen telur pertama.",
         action:
-          '<button type="button" data-focus-form class="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-brand-700 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-brand-800">Isi form catatan</button>',
+          '<button type="button" data-focus-form class="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#3f3f3f] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#2b2b2b]">Isi form catatan</button>',
       });
       if (countElement) {
         countElement.textContent = "0 catatan";
@@ -562,7 +562,7 @@
           )
           .join("")}
       </div>
-      <div class="mt-4 flex items-center gap-2 rounded-xl border border-brand-100 bg-brand-50 px-3.5 py-3 text-[11px] font-semibold text-brand-800">
+      <div class="mt-4 flex items-center gap-2 rounded-xl border border-[#e6e6e6] bg-[#f2f2f2] px-3.5 py-3 text-[11px] font-semibold text-[#3f3f3f]">
         <svg viewBox="0 0 24 24" fill="none" class="h-4 w-4 shrink-0" aria-hidden="true">
           <path d="M12 8v5m0 3h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
         </svg>

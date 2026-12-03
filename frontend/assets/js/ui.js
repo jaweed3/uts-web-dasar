@@ -126,8 +126,8 @@
 
     let status = "success";
     let label = "Aman";
-    let badgeClass = "bg-brand-100 text-brand-800";
-    let barClass = "from-brand-600 to-brand-500";
+    let badgeClass = "bg-[#e6e6e6] text-[#3f3f3f]";
+    let barClass = "from-[#595959] to-[#7f7f7f]";
     let borderClass = "border-[#cccccc]";
 
     if (value <= 0) {
@@ -174,7 +174,7 @@
     element.className =
       "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#cccccc] bg-white px-2.5 py-1 text-[10px] font-bold text-[#595959] shadow-sm";
     element.innerHTML = `<span class="h-1.5 w-1.5 rounded-full ${
-      isApi ? "bg-brand-500" : "bg-amber-500"
+      isApi ? "bg-[#7f7f7f]" : "bg-amber-500"
     }"></span>${isApi ? "API terhubung" : "Mode demo"}`;
     element.title = isApi
       ? `Data diambil dari ${info.apiBase}`
@@ -220,8 +220,8 @@
       : "success";
     const tone = {
       success: {
-        ring: "border-brand-200",
-        icon: "bg-brand-100 text-brand-700",
+        ring: "border-[#cccccc]",
+        icon: "bg-[#e6e6e6] text-[#595959]",
       },
       error: {
         ring: "border-rose-200",
@@ -346,6 +346,7 @@
       return;
     }
     element.hidden = true;
+    element.classList.add("hidden");
     element.textContent = "";
   }
 
@@ -460,7 +461,7 @@
 
     return `
       <div class="flex flex-col items-center justify-center px-5 py-10 text-center">
-        <span class="grid h-12 w-12 place-items-center rounded-2xl bg-brand-50 text-brand-700">
+        <span class="grid h-12 w-12 place-items-center rounded-2xl bg-[#f2f2f2] text-[#595959]">
           <svg viewBox="0 0 24 24" fill="none" class="h-6 w-6" aria-hidden="true">
             <path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
             <path d="m4.5 7.5 7.5 4.2 7.5-4.2M12 21v-9.3" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
@@ -519,8 +520,8 @@
     const page = document.body.dataset.page;
     document.querySelectorAll("[data-nav]").forEach((link) => {
       const active = link.dataset.nav === page;
-      link.classList.toggle("bg-brand-50", active);
-      link.classList.toggle("text-brand-700", active);
+      link.classList.toggle("bg-[#f2f2f2]", active);
+      link.classList.toggle("text-[#595959]", active);
       link.classList.toggle("text-[#595959]", !active);
       if (active) {
         link.setAttribute("aria-current", "page");

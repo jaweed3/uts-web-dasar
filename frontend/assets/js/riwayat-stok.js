@@ -214,13 +214,13 @@
       delta < 0
         ? "text-rose-600"
         : delta > 0
-          ? "text-brand-700"
+          ? "text-[#595959]"
           : "text-[#2b2b2b]";
     const deltaBadge =
       delta < 0
         ? "bg-rose-50 text-rose-700"
         : delta > 0
-          ? "bg-brand-50 text-brand-700"
+          ? "bg-[#f2f2f2] text-[#595959]"
           : "bg-[#f2f2f2] text-[#595959]";
 
     return `

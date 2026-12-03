@@ -20,9 +20,40 @@ class PakanController
 
         if ($pakan === null) {
             Response::error('Pakan tidak ditemukan', 404);
+            return;
         }
 
         Response::success($pakan);
+    }
+
+    public function store(): void
+    {
+        $raw  = file_get_contents('php://input');
+        $body = json_decode((string) $raw, true);
+
+        if (!is_array($body)) {
+            $body = [];
+        }
+
+        $validator = Validator::make($body)
+            ->required('nama_pakan', 'Nama pakan')
+            ->maxLength('nama_pakan', 'Nama pakan', 100);
+
+        $stokKg = 0.0;
+        if (array_key_exists('stok_kg', $body) && $body['stok_kg'] !== '' && $body['stok_kg'] !== null) {
+            $validator->number('stok_kg', 'Stok awal', 0);
+            $stokKg = (float) $body['stok_kg'];
+        }
+
+        if ($validator->fails()) {
+            Response::error('Validasi gagal', 400, $validator->errors());
+            return;
+        }
+
+        $namaPakan = trim((string) $body['nama_pakan']);
+        $created = $this->repo->create($namaPakan, $stokKg);
+
+        Response::success($created, 'Pakan berhasil ditambahkan', 201);
     }
 
     public function update(int $id): void
