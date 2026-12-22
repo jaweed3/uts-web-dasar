@@ -17,6 +17,7 @@ require_once __DIR__ . '/core/Validator.php';
 require_once __DIR__ . '/repository/PakanRepository.php';
 require_once __DIR__ . '/repository/CatatanHarianRepository.php';
 require_once __DIR__ . '/repository/RiwayatStokRepository.php';
+require_once __DIR__ . '/repository/UserRepository.php';
 require_once __DIR__ . '/controller/PakanController.php';
 require_once __DIR__ . '/controller/CatatanHarianController.php';
 require_once __DIR__ . '/controller/RiwayatStokController.php';
