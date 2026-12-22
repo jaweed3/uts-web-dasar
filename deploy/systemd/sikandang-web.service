@@ -1,0 +1,15 @@
+[Unit]
+Description=SiKandang PHP built-in server (frontend + API)
+After=sikandang-mongo.service
+Requires=sikandang-mongo.service
+
+[Service]
+WorkingDirectory=/home/wedjaw/uts-web-dasar
+Environment=MONGO_URI=mongodb://127.0.0.1:27017
+Environment=MONGO_DB=sikandang
+ExecStart=/home/wedjaw/opt/bin/php -S 127.0.0.1:8080 -t frontend deploy/router.php
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

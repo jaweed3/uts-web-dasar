@@ -1,0 +1,11 @@
+[Unit]
+Description=Cloudflare Tunnel pemweb.wedjaw.my.id
+After=sikandang-web.service
+
+[Service]
+ExecStart=/bin/bash -c 'exec /usr/local/bin/cloudflared tunnel --no-autoupdate run --token "$$(cat /home/wedjaw/.config/sikandang/tunnel-token)"'
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

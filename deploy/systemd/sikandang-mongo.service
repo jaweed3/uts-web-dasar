@@ -1,0 +1,12 @@
+[Unit]
+Description=MongoDB lokal SiKandang
+After=network.target
+
+[Service]
+ExecStartPre=/bin/mkdir -p /home/wedjaw/data/sikandang-mongo
+ExecStart=/home/wedjaw/opt/mongodb/bin/mongod --dbpath /home/wedjaw/data/sikandang-mongo --bind_ip 127.0.0.1 --port 27017 --wiredTigerCacheSizeGB 0.25
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target
