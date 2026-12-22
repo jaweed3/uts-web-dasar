@@ -29,3 +29,11 @@ serve:
 
 api-test:
     curl -i http://localhost:{{port}}/sikandang/api/pakan
+
+# --- MongoDB (jalur aktif). Target db-* di atas adalah legacy MariaDB. ---
+
+db-setup-mongo:
+    cd backend && composer install && php db/mongodb/setup.php
+
+serve-mongo:
+    {{php}} -S 127.0.0.1:{{port}} -t backend/public backend/public/router.php
