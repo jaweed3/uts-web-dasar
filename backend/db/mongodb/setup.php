@@ -49,7 +49,7 @@ $validators = [
         'properties' => [
             'kandang' => ['bsonType' => 'string', 'minLength' => 1, 'maxLength' => 50],
             'id_pakan' => ['bsonType' => ['int', 'long']],
-            'jumlah_pakan_kg' => ['bsonType' => ['double', 'int', 'long'], 'exclusiveMinimum' => 0],
+            'jumlah_pakan_kg' => ['bsonType' => ['double', 'int', 'long'], 'minimum' => 0, 'exclusiveMinimum' => true],
             'tanggal' => ['bsonType' => 'string', 'pattern' => '^\d{4}-\d{2}-\d{2}$'],
             'panen' => [
                 'bsonType' => 'object',
