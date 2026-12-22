@@ -1,5 +1,9 @@
 # SiKandang — Database
 
+> **LEGACY.** Folder ini skema MariaDB lama. Jalur aktif aplikasi sudah
+> pindah ke MongoDB, lihat `backend/db/mongodb/README.md`. File SQL di sini
+> dipertahankan sebagai referensi dan bahan perbandingan laporan.
+
 Skema basis data untuk aplikasi pencatatan pakan dan panen telur.
 Engine: **MariaDB** (MySQL-compatible). Semua tabel memakai InnoDB.
 

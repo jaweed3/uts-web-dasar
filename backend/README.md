@@ -1,13 +1,15 @@
 # Backend SiKandang (PHP Native)
 
 Backend API SiKandang untuk pencatatan pakan dan panen telur ayam.
-Dibuat dengan PHP murni tanpa framework, memakai PDO dan MariaDB.
+Dibuat dengan PHP murni tanpa framework, memakai MongoDB.
+Sebelumnya MariaDB, migrasi dan alasan desainnya ada di
+`db/mongodb/README.md` dan `db/mongodb/MIGRASI.md`.
 
 ## Teknologi
 
-- PHP 8.2
-- PDO dengan prepared statement
-- MariaDB
+- PHP 8.1+ dengan ekstensi mongodb
+- Library resmi mongodb/mongodb (Composer)
+- MongoDB (lokal atau Atlas)
 - PHP Built-in Server
 
 ## Struktur Folder
@@ -18,10 +20,11 @@ backend/
 ├── public/router.php          router untuk php -S
 ├── src/bootstrap.php          load semua class
 ├── src/config/config.php      baca file .env
-├── src/core/                  Database, Response, Validator
+├── src/core/                  Mongo, Response, Validator
 ├── src/controller/            Pakan, CatatanHarian, RiwayatStok
-├── src/repository/            seluruh query SQL
-└── db/                        01_schema sampai 05_test
+├── src/repository/            seluruh akses koleksi MongoDB
+└── db/mongodb/                setup.php, README desain, MIGRASI panduan
+    db/*.sql                  legacy MariaDB, referensi saja
 ```
 
 ## Konfigurasi
@@ -29,10 +32,8 @@ backend/
 File `.env` ada di folder `backend/`.
 
 ```env
-DB_HOST=127.0.0.1
-DB_USER=sikandang
-DB_PASS=sikandang123
-DB_NAME=sikandang
+MONGO_URI=mongodb://127.0.0.1:27017
+MONGO_DB=sikandang
 PORT=8000
 ```
 
@@ -47,16 +48,18 @@ loadEnv(dirname(__DIR__, 2) . '/.env');
 ## Setup Database
 
 ```bash
-/opt/lampp/bin/mysql -u root < backend/db/01_schema.sql
-/opt/lampp/bin/mysql -u root < backend/db/02_seed.sql
-/opt/lampp/bin/mysql -u root < backend/db/03_triggers.sql
-/opt/lampp/bin/mysql -u root < backend/db/04_sp.sql
+cd backend
+composer install
+php db/mongodb/setup.php
 ```
+
+Script itu membuat koleksi, validator `$jsonSchema`, indeks, dan seed
+3 jenis pakan. Idempotent, aman dijalankan ulang.
 
 ## Menjalankan Server
 
 ```bash
-/opt/lampp/bin/php -S 0.0.0.0:8000 -t backend/public backend/public/router.php
+php -S 0.0.0.0:8000 -t backend/public backend/public/router.php
 ```
 
 Base URL: `http://localhost:8000/sikandang/api`
@@ -66,6 +69,7 @@ Base URL: `http://localhost:8000/sikandang/api`
 | Method | Endpoint | Deskripsi | Status |
 | --- | --- | --- | --- |
 | GET | `/pakan` | semua data pakan | 200 |
+| POST | `/pakan` | tambah pakan baru | 201, 400, 422 |
 | GET | `/pakan/{id}` | detail pakan | 200, 404 |
 | PUT | `/pakan/{id}` | ubah nama / tambah stok | 200, 400, 404 |
 | DELETE | `/pakan/{id}` | hapus pakan | 200, 404, 422 |
@@ -101,19 +105,17 @@ Body `POST /catatan-harian`:
 
 ## Logika Database
 
-| Objek | Fungsi |
+Logika yang dulu trigger dan stored procedure sekarang di repository:
+
+| Dulu (MariaDB) | Sekarang (MongoDB) |
 | --- | --- |
-| `trg_cek_pakan` | BEFORE INSERT, cek stok, `SIGNAL SQLSTATE '45000'` kalau stok kurang |
-| `trg_mutasi_pakan` | AFTER INSERT, kurangi `stok_kg` dan catat ke `log_stok_pakan` |
-| `sp_catatan_harian` | insert pemberian + panen dalam satu transaksi atomik |
+| `trg_cek_pakan` | Filter `stok_kg >= jumlah` pada `findOneAndUpdate` atomik |
+| `trg_mutasi_pakan` | `$inc` stok dalam operasi yang sama, lalu insert log |
+| `sp_catatan_harian` | Pemberian + panen satu dokumen, kompensasi bila gagal |
 
-`POST /catatan-harian` wajib lewat `CALL sp_catatan_harian(...)`.
-PHP tidak pernah menulis `log_stok_pakan` secara manual.
-Error `45000` diterjemahkan menjadi 422, error `1451` juga menjadi 422.
-
-Catatan: trigger hanya bereaksi pada `INSERT pemberian_pakan`. Belum ada
-trigger `AFTER UPDATE ON pakan`, sehingga penambahan stok lewat
-`PUT /pakan/{id}` belum tercatat otomatis di `log_stok_pakan`.
+Stok kurang membalas 422. Pakan yang sudah dipakai catatan tidak bisa
+dihapus, juga 422, dicek manual pengganti foreign key. Penambahan stok
+dan stok awal sekarang ikut tercatat di riwayat.
 
 ## Hasil Pengujian Endpoint
 
@@ -138,7 +140,7 @@ Diuji dengan `curl` pada `http://localhost:8000/sikandang/api`.
 
 ## Catatan
 
-- Semua query memakai prepared statement, tidak ada input user yang disambung ke SQL.
+- Semua akses database lewat library resmi MongoDB, tidak ada query string yang disambung dari input user.
 - Prefix `/sikandang/api` dipotong di `public/index.php`.
 - Routing memakai `if/elseif` di `index.php`, tanpa class Router.
 - `tesDb.php` hanya dipakai untuk debug koneksi
