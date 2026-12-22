@@ -14,6 +14,44 @@ class PakanController
         Response::success($this->repo->all());
     }
 
+    public function store(): void
+    {
+        $raw  = file_get_contents('php://input');
+        $body = json_decode((string) $raw, true);
+
+        if (!is_array($body)) {
+            $body = [];
+        }
+
+        $validator = Validator::make($body)
+            ->required('nama_pakan', 'Nama pakan')
+            ->maxLength('nama_pakan', 'Nama pakan', 100)
+            ->required('stok_kg', 'Stok awal')
+            ->number('stok_kg', 'Stok awal', 0);
+
+        if ($validator->fails()) {
+            Response::error('Validasi gagal', 400, $validator->errors());
+            return;
+        }
+
+        try {
+            $pakan = $this->repo->create(
+                trim((string) $body['nama_pakan']),
+                (float) $body['stok_kg']
+            );
+        } catch (MongoDB\Driver\Exception\BulkWriteException $e) {
+            // 11000 = duplicate key dari indeks unik nama_pakan.
+            if ($e->getCode() === 11000) {
+                Response::error('Nama pakan sudah ada', 422, ['nama_pakan' => 'Nama pakan sudah ada']);
+                return;
+            }
+
+            throw $e;
+        }
+
+        Response::success($pakan, 'Pakan berhasil ditambahkan', 201);
+    }
+
     public function show(int $id): void
     {
         $pakan = $this->repo->find($id);
@@ -76,7 +114,16 @@ class PakanController
             return;
         }
 
-        $this->repo->update($id, $namaPakan, $tambahStok);
+        try {
+            $this->repo->update($id, $namaPakan, $tambahStok);
+        } catch (MongoDB\Driver\Exception\BulkWriteException $e) {
+            if ($e->getCode() === 11000) {
+                Response::error('Nama pakan sudah ada', 422, ['nama_pakan' => 'Nama pakan sudah ada']);
+                return;
+            }
+
+            throw $e;
+        }
 
         Response::success($this->repo->find($id), 'Data pakan berhasil diperbarui');
     }
@@ -89,17 +136,13 @@ class PakanController
             return;
         }
 
-        try {
-            $this->repo->delete($id);
-        } catch (PDOException $e) {
-            // 1451 = foreign key constraint fails
-            if ((int) ($e->errorInfo[1] ?? 0) === 1451) {
-                Response::error('pakan sudah dipakai di catatan, tidak bisa dihapus', 422);
-                return;
-            }
-
-            throw $e;
+        // Pengganti foreign key constraint: cek manual sebelum hapus.
+        if ($this->repo->dipakaiDiCatatan($id)) {
+            Response::error('pakan sudah dipakai di catatan, tidak bisa dihapus', 422);
+            return;
         }
+
+        $this->repo->delete($id);
 
         Response::success(null, 'Pakan berhasil dihapus');
     }

@@ -69,7 +69,13 @@ class CatatanHarianController
             'tanggal' => (string) $body['tanggal'],
         ];
 
-        $hasil = $this->repo->create($data);
+        try {
+            $hasil = $this->repo->create($data);
+        } catch (StokTidakCukupException $e) {
+            // Pengganti SIGNAL SQLSTATE '45000' dari trigger lama.
+            Response::error($e->getMessage(), 422);
+            return;
+        }
 
         Response::success($hasil, 'Catatan harian berhasil disimpan', 201);
     }

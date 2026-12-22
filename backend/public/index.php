@@ -25,6 +25,8 @@ $riwayatController = new RiwayatStokController();
 try {
     if ($method === 'GET' && $path === '/pakan') {
         $pakanController->index();
+    } elseif ($method === 'POST' && $path === '/pakan') {
+        $pakanController->store();
     } elseif ($method === 'GET' && preg_match('#^/pakan/(\d+)$#', $path, $m)) {
         $pakanController->show((int) $m[1]);
     } elseif ($method === 'PUT' && preg_match('#^/pakan/(\d+)$#', $path, $m)) {
@@ -40,21 +42,8 @@ try {
     } else {
         Response::error('Endpoint tidak ditemukan', 404);
     }
-} catch (PDOException $e) {
-    error_log('[DB] ' . $e->getMessage());
-
-
-    if ((string) $e->getCode() === '45000') {
-        $msg = $e->errorInfo[2] ?? $e->getMessage();
-        Response::error($msg, 422);
-        exit;
-    }
-
-    // 1451 = foreign key constraint fails
-    if ((int) ($e->errorInfo[1] ?? 0) === 1451) {
-        Response::error('pakan sudah dipakai di catatan, tidak bisa dihapus', 422);
-        exit;
-    }
+} catch (MongoDB\Driver\Exception\Exception $e) {
+    error_log('[MONGO] ' . $e->getMessage());
 
     Response::error('Terjadi kesalahan pada database', 500);
 } catch (Throwable $e) {
