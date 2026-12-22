@@ -61,6 +61,16 @@ $validators = [
             ],
         ],
     ],
+    'users' => [
+        'bsonType' => 'object',
+        'required' => ['username', 'password_hash', 'nama', 'role'],
+        'properties' => [
+            'username' => ['bsonType' => 'string', 'minLength' => 3, 'maxLength' => 50, 'pattern' => '^[a-z0-9_.-]+$'],
+            'password_hash' => ['bsonType' => 'string', 'minLength' => 20],
+            'nama' => ['bsonType' => 'string', 'minLength' => 1, 'maxLength' => 100],
+            'role' => ['enum' => ['admin', 'petugas']],
+        ],
+    ],
     'log_stok_pakan' => [
         'bsonType' => 'object',
         'required' => ['id_pakan', 'stok_sebelum', 'stok_sesudah', 'keterangan', 'tanggal'],
@@ -107,6 +117,10 @@ Mongo::collection('pakan')->createIndex(
 Mongo::collection('catatan_harian')->createIndex(['id_pakan' => 1]);
 Mongo::collection('catatan_harian')->createIndex(['tanggal' => -1]);
 Mongo::collection('log_stok_pakan')->createIndex(['id_pakan' => 1, '_id' => -1]);
+Mongo::collection('users')->createIndex(
+    ['username' => 1],
+    ['unique' => true, 'name' => 'username_unik']
+);
 
 echo "Indeks siap.\n";
 
