@@ -114,3 +114,63 @@ Dibuat oleh `setup.php` (idempotent, aman dijalankan ulang):
 `NOT NULL` dan `CHECK` di SQL: `stok_kg >= 0`, `jumlah_pakan_kg > 0`,
 `jumlah_telur >= 0`, dan seterusnya. Validasi di aplikasi tetap jalan
 duluan, validator ini pagar terakhir di sisi database.
+
+## Koleksi users, fondasi auth
+
+Bagian database untuk login. Session, cookie, halaman login, dan
+penguncian endpoint adalah pekerjaan backend/frontend, fondasinya di
+sini supaya tinggal dipakai.
+
+```json
+{
+  "_id": 1,
+  "username": "admin",
+  "password_hash": "$2y$10$...",
+  "nama": "Administrator",
+  "role": "admin",
+  "created_at": "2026-12-22T16:00:00.000Z",
+  "updated_at": "2026-12-22T16:00:00.000Z"
+}
+```
+
+- `username` unik (indeks `username_unik`), selalu huruf kecil,
+  pola `^[a-z0-9_.-]+$` ditegakkan validator `$jsonSchema`.
+- `password_hash` hasil `password_hash(..., PASSWORD_BCRYPT)`.
+  Password asli tidak pernah disimpan dan tidak pernah dikembalikan
+  repository ke layer atas.
+- `role` hanya `admin` atau `petugas`, ditegakkan validator dan
+  `UserRepository::create()`.
+- `setup.php` men-seed satu admin demo kalau koleksi users kosong:
+  username `admin`, password awal `sikandang123`, bisa dioverride
+  lewat env `SIKANDANG_ADMIN_PASSWORD` sebelum setup pertama.
+  Password awal ini **wajib diganti** setelah login pertama.
+
+### Cara backend memakainya
+
+```php
+$users = new UserRepository();
+
+// Login: null berarti gagal, balas 401 tanpa membedakan sebabnya.
+$user = $users->verifyPassword($_POST['username'], $_POST['password']);
+if ($user === null) {
+    Response::json(['error' => 'Username atau password salah'], 401);
+}
+
+// Sukses: simpan identitas ke session, cookie yang mengikatnya.
+session_start();
+session_regenerate_id(true);
+$_SESSION['user'] = $user; // id_user, username, nama, role
+```
+
+Saran untuk backend: pakai session cookie PHP biasa, bukan JWT,
+aplikasinya satu server. Endpoint yang mengubah data (POST, PUT,
+DELETE pakan dan catatan) wajib memeriksa `$_SESSION['user']` dan
+membalas 401 kalau kosong, GET boleh tetap publik. Cookie session
+atur `httponly` dan `samesite=Lax`, dan `secure` kalau sudah HTTPS.
+Ganti password tersedia lewat
+`$users->changePassword($username, $passwordLama, $passwordBaru)`,
+buat user baru lewat `$users->create(...)` yang melempar
+`UsernameSudahDipakaiException` kalau username bentrok.
+
+Uji manual layer ini: `php db/mongodb/test-users.php` di database
+lokal.
