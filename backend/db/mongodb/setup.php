@@ -24,6 +24,7 @@ if (!is_file($autoload)) {
 require_once $autoload;
 require_once dirname(__DIR__, 2) . '/src/config/config.php';
 require_once dirname(__DIR__, 2) . '/src/core/Mongo.php';
+require_once dirname(__DIR__, 2) . '/src/repository/UserRepository.php';
 
 use MongoDB\BSON\UTCDateTime;
 
@@ -156,6 +157,21 @@ if ($pakan->countDocuments() === 0) {
     echo "Seed pakan masuk: 3 jenis pakan.\n";
 } else {
     echo "Seed dilewati, koleksi pakan sudah berisi data.\n";
+}
+
+// --- Seed admin demo, hanya kalau koleksi users masih kosong ---
+// Password awal bisa dioverride lewat env SIKANDANG_ADMIN_PASSWORD
+// sebelum setup pertama kali dijalankan. Wajib diganti setelah login
+// pertama, apalagi kalau situsnya bisa diakses publik.
+
+$users = new UserRepository();
+
+if ($users->count() === 0) {
+    $passwordAdmin = getenv('SIKANDANG_ADMIN_PASSWORD') ?: 'sikandang123';
+    $users->create('admin', $passwordAdmin, 'Administrator', 'admin');
+    echo "Seed admin masuk: username admin (password awal wajib diganti).\n";
+} else {
+    echo "Seed admin dilewati, koleksi users sudah berisi data.\n";
 }
 
 echo "Selesai. Ping MongoDB: " . (Mongo::ping() ? 'OK' : 'GAGAL') . "\n";
