@@ -31,13 +31,20 @@ function config(): array
     static $cache = null;
 
     if ($cache === null) {
-    $cache = loadEnv(dirname(__DIR__, 2) . '/.env');
+        $cache = loadEnv(dirname(__DIR__, 2) . '/.env');
 
-        $cache['DB_HOST'] = $cache['DB_HOST'] ?? '127.0.0.1';
-        $cache['DB_USER'] = $cache['DB_USER'] ?? 'sikandang';
-        $cache['DB_PASS'] = $cache['DB_PASS'] ?? 'sikandang123';
-        $cache['DB_NAME'] = $cache['DB_NAME'] ?? 'sikandang';
-        $cache['PORT']    = $cache['PORT']    ?? '8000';
+        // Environment variable asli (dari server/hosting) menang atas .env,
+        // supaya deploy tidak wajib membawa file .env.
+        foreach (['MONGO_URI', 'MONGO_DB', 'PORT'] as $kunci) {
+            $dariEnv = getenv($kunci);
+            if ($dariEnv !== false && $dariEnv !== '') {
+                $cache[$kunci] = $dariEnv;
+            }
+        }
+
+        $cache['MONGO_URI'] = $cache['MONGO_URI'] ?? 'mongodb://127.0.0.1:27017';
+        $cache['MONGO_DB']  = $cache['MONGO_DB'] ?? 'sikandang';
+        $cache['PORT']      = $cache['PORT'] ?? '8000';
     }
 
     return $cache;

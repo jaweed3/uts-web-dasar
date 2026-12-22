@@ -5,9 +5,15 @@ header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type');
 
+$autoload = dirname(__DIR__) . '/vendor/autoload.php';
+if (is_file($autoload)) {
+    require_once $autoload;
+}
+
 require_once __DIR__ . '/config/config.php';
 require_once __DIR__ . '/core/Response.php';
 require_once __DIR__ . '/core/Database.php';
+require_once __DIR__ . '/core/Mongo.php';
 require_once __DIR__ . '/core/Validator.php';
 require_once __DIR__ . '/repository/PakanRepository.php';
 require_once __DIR__ . '/repository/CatatanHarianRepository.php';
