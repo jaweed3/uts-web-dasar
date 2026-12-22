@@ -86,6 +86,64 @@ class UserRepository
         return $dokumen === null ? null : $this->petakan($dokumen);
     }
 
+    /**
+     * Verifikasi kredensial login. Mengembalikan data user (tanpa
+     * password_hash) kalau username ada dan password cocok, null kalau
+     * salah satu gagal. Backend cukup membalas 401 untuk null, tanpa
+     * membedakan username tidak ada atau password salah.
+     */
+    public function verifyPassword(string $username, string $password): ?array
+    {
+        $dokumen = $this->users()->findOne(
+            ['username' => self::normalisasiUsername($username)]
+        );
+
+        if ($dokumen === null) {
+            // Tetap jalankan password_verify terhadap hash dummy supaya
+            // waktu respons tidak membocorkan username ada atau tidak.
+            password_verify($password, '$2y$10$usesomesillystringfore7hnbRJHxXVLeakoG8K30oukPsA.ztMG');
+            return null;
+        }
+
+        if (!password_verify($password, (string) $dokumen['password_hash'])) {
+            return null;
+        }
+
+        // Hash lama dengan cost di bawah standar sekarang dinaikkan diam-diam.
+        if (password_needs_rehash((string) $dokumen['password_hash'], PASSWORD_BCRYPT)) {
+            $this->users()->updateOne(
+                ['_id' => $dokumen['_id']],
+                ['$set' => [
+                    'password_hash' => password_hash($password, PASSWORD_BCRYPT),
+                    'updated_at' => new UTCDateTime(),
+                ]]
+            );
+        }
+
+        return $this->petakan($dokumen);
+    }
+
+    /**
+     * Ganti password setelah password lama terbukti benar.
+     * Mengembalikan false kalau user tidak ada atau password lama salah.
+     */
+    public function changePassword(string $username, string $passwordLama, string $passwordBaru): bool
+    {
+        if ($this->verifyPassword($username, $passwordLama) === null) {
+            return false;
+        }
+
+        $hasil = $this->users()->updateOne(
+            ['username' => self::normalisasiUsername($username)],
+            ['$set' => [
+                'password_hash' => password_hash($passwordBaru, PASSWORD_BCRYPT),
+                'updated_at' => new UTCDateTime(),
+            ]]
+        );
+
+        return $hasil->getModifiedCount() > 0;
+    }
+
     public function count(): int
     {
         return $this->users()->countDocuments();
