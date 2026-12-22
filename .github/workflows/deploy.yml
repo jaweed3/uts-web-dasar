@@ -1,0 +1,20 @@
+name: Deploy SiKandang
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-sikandang
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # Self-hosted runner di WSL pc-putih (user wedjaw), label sikandang.
+    # Dipilih karena pc-putih tidak bisa dijangkau dari runner GitHub,
+    # dan cara ini paling ringan: tanpa webhook server tambahan.
+    runs-on: [self-hosted, sikandang]
+    steps:
+      - name: Pull, install, restart, health check
+        run: /home/wedjaw/uts-web-dasar/deploy/deploy.sh
