@@ -29,7 +29,6 @@
 | `frontend/` | halaman dan script frontend |
 | `backend/` | API PHP dan seluruh akses database, lihat [backend/README.md](backend/README.md) |
 | `deploy/` | skrip deploy dan unit systemd |
-| `presentasi/` | slide presentasi |
 
 ## Database
 
