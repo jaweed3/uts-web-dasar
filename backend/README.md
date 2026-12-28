@@ -143,4 +143,3 @@ Diuji dengan `curl` pada `http://localhost:8000/sikandang/api`.
 - Semua akses database lewat library resmi MongoDB, tidak ada query string yang disambung dari input user.
 - Prefix `/sikandang/api` dipotong di `public/index.php`.
 - Routing memakai `if/elseif` di `index.php`, tanpa class Router.
-- `tesDb.php` hanya dipakai untuk debug koneksi
