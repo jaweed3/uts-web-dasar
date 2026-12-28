@@ -126,17 +126,6 @@
     }
   }
 
-  function renderCount(items) {
-    if (!countElement) {
-      return;
-    }
-
-    countElement.textContent =
-      items.length === state.items.length
-        ? `${state.items.length} mutasi`
-        : `${items.length} dari ${state.items.length} mutasi`;
-  }
-
   function totalPagesFor(items) {
     return Math.max(1, Math.ceil(items.length / PER_PAGE));
   }

@@ -317,12 +317,6 @@
     renderTable();
   }
 
-  function fieldError(message, fieldName) {
-    const errors = {};
-    errors[fieldName] = message;
-    return { message, errors };
-  }
-
   async function handlePakanSubmit(event) {
     event.preventDefault();
     UI.clearFormErrors(pakanForm);
