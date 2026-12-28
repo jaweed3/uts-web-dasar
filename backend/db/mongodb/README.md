@@ -13,6 +13,7 @@ aplikasi.
 | `seed.php` | data seed pakan + admin |
 | `cli.php` | guard CLI + pemuat kode aplikasi |
 | `test-users.php` | uji manual `UserRepository` |
+| `verify.js` | verifikasi struktur database lewat `mongo-go` (`just db-verify`) |
 
 ## Koleksi
 

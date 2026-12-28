@@ -27,7 +27,7 @@ backend/
 ├── src/controller/            Pakan, CatatanHarian, RiwayatStok
 ├── src/repository/            seluruh akses koleksi MongoDB
 └── db/mongodb/                setup.php, schema.php, seed.php, cli.php,
-                               test-users.php, README desain
+                               test-users.php, verify.js, README desain
 ```
 
 ## Konfigurasi
@@ -57,9 +57,13 @@ indeks, dan seed 3 jenis pakan plus satu admin (dari `seed.php`).
 Idempotent, aman dijalankan ulang.
 
 Uji manual layer users: `php db/mongodb/test-users.php`.
+Verifikasi struktur database (koleksi, validator, indeks, seed, `$lookup`)
+pakai [mongo-go](https://github.com/wgzhao/mongo-go): `just db-verify`,
+menjalankan `db/mongodb/verify.js` (read-only, exit code 1 kalau ada yang
+tidak sesuai).
 
 Perintah `just` yang tersedia: `just db-setup`, `just db-test-users`,
-`just serve`, `just api-test`.
+`just db-verify`, `just serve`, `just api-test`.
 
 ## Menjalankan Server
 
