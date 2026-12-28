@@ -1,9 +1,8 @@
 # Backend SiKandang (PHP Native)
 
 Backend API SiKandang untuk pencatatan pakan dan panen telur ayam.
-Dibuat dengan PHP murni tanpa framework, memakai MongoDB.
-Sebelumnya MariaDB, migrasi dan alasan desainnya ada di
-`db/mongodb/README.md` dan `db/mongodb/MIGRASI.md`.
+Dibuat dengan PHP murni tanpa framework, memakai MongoDB. Desain koleksi
+dan alasan keputusannya ada di `db/mongodb/README.md`.
 
 ## Teknologi
 
@@ -18,13 +17,17 @@ Sebelumnya MariaDB, migrasi dan alasan desainnya ada di
 backend/
 ├── public/index.php           entry point + routing
 ├── public/router.php          router untuk php -S
-├── src/bootstrap.php          load semua class
+├── src/bootstrap.php          header HTTP lalu muat kode aplikasi
+├── src/load.php               daftar tunggal pemuatan config, core, repository, controller
 ├── src/config/config.php      baca file .env
-├── src/core/                  Mongo, Response, Validator
+├── src/core/Mongo.php         koneksi + counter ID (nextId, syncCounter)
+├── src/core/PakanLookup.php   tahap $lookup nama_pakan untuk dua repository
+├── src/core/exception/        StokTidakCukupException, UsernameSudahDipakaiException
+├── src/core/                  Response, Validator
 ├── src/controller/            Pakan, CatatanHarian, RiwayatStok
 ├── src/repository/            seluruh akses koleksi MongoDB
-└── db/mongodb/                setup.php, README desain, MIGRASI panduan
-    db/*.sql                  legacy MariaDB, referensi saja
+└── db/mongodb/                setup.php, schema.php, seed.php, cli.php,
+                               test-users.php, README desain
 ```
 
 ## Konfigurasi
@@ -37,13 +40,9 @@ MONGO_DB=sikandang
 PORT=8000
 ```
 
-Dibaca oleh `src/config/config.php`:
-
-```php
-loadEnv(dirname(__DIR__, 2) . '/.env');
-```
-
-`.env` masuk `.gitignore`; yang di-commit hanya `.env.example`.
+Dibaca oleh `src/config/config.php` lewat `config()`. Environment asli
+dari server menang atas isi `.env`, jadi deploy tidak wajib membawa file
+`.env`. `.env` masuk `.gitignore`; yang di-commit hanya `.env.example`.
 
 ## Setup Database
 
@@ -53,8 +52,14 @@ composer install
 php db/mongodb/setup.php
 ```
 
-Script itu membuat koleksi, validator `$jsonSchema`, indeks, dan seed
-3 jenis pakan. Idempotent, aman dijalankan ulang.
+Script itu membuat koleksi, validator `$jsonSchema` (dari `schema.php`),
+indeks, dan seed 3 jenis pakan plus satu admin (dari `seed.php`).
+Idempotent, aman dijalankan ulang.
+
+Uji manual layer users: `php db/mongodb/test-users.php`.
+
+Perintah `just` yang tersedia: `just db-setup`, `just db-test-users`,
+`just serve`, `just api-test`.
 
 ## Menjalankan Server
 
@@ -105,13 +110,14 @@ Body `POST /catatan-harian`:
 
 ## Logika Database
 
-Logika yang dulu trigger dan stored procedure sekarang di repository:
+Semua logika database ada di repository, bukan di trigger atau stored
+procedure:
 
-| Dulu (MariaDB) | Sekarang (MongoDB) |
+| Bagian | Di mana sekarang |
 | --- | --- |
-| `trg_cek_pakan` | Filter `stok_kg >= jumlah` pada `findOneAndUpdate` atomik |
-| `trg_mutasi_pakan` | `$inc` stok dalam operasi yang sama, lalu insert log |
-| `sp_catatan_harian` | Pemberian + panen satu dokumen, kompensasi bila gagal |
+| Cek + potong stok | Filter `stok_kg >= jumlah` pada `findOneAndUpdate` atomik |
+| Pencatatan mutasi stok | `LogStokRepository::catat()`, dipanggil pemberian, tambah stok, dan seed |
+| Pemberian + panen | Satu dokumen `catatan_harian`, kompensasi manual kalau log gagal |
 
 Stok kurang membalas 422. Pakan yang sudah dipakai catatan tidak bisa
 dihapus, juga 422, dicek manual pengganti foreign key. Penambahan stok
@@ -137,6 +143,19 @@ Diuji dengan `curl` pada `http://localhost:8000/sikandang/api`.
 | 12 | DELETE | `/pakan/3` | pakan tidak dipakai | 200 |
 | 13 | POST | `/catatan-harian` | stok kurang | 422 |
 | 14 | GET | `/ngawur` | endpoint salah | 404 |
+
+## Deploy
+
+Yang perlu disiapkan sebelum deploy, di luar kode:
+
+1. Cluster MongoDB Atlas, user database khusus aplikasi, whitelist IP
+   server atau `0.0.0.0/0` bila IP hosting tidak tetap.
+2. Environment variable di server: `MONGO_URI` dan `MONGO_DB`.
+3. Server PHP dengan ekstensi `mongodb` dan `composer install` saat build.
+4. Jalankan `php db/mongodb/setup.php` sekali terhadap database tujuan.
+5. Arahkan `API_BASE_URL` di `frontend/assets/js/config.js` ke URL API.
+
+Untuk deploy di server sendiri (pc-putih) lihat `deploy/README.md`.
 
 ## Catatan
 

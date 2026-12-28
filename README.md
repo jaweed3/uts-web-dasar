@@ -12,31 +12,34 @@
 
 - Pencatatan stok dan pemberian pakan.
 - Pencatatan hasil panen telur.
-- Validasi stok otomatis menggunakan database trigger.
+- Validasi kecukupan stok sebelum pemberian.
 - Pencatatan mutasi stok.
-- Transaksi atomik menggunakan stored procedure.
+- Pemberian pakan dan panen hari itu tersimpan sebagai satu dokumen.
 
 ## Tech Stack
 
 - **Frontend:** HTML, Tailwind CSS
-- **Backend:** PHP
-- **Database:** MariaDB
+- **Backend:** PHP (tanpa framework)
+- **Database:** MongoDB
 
-## Database Logic
+## Struktur
 
-| Component           | Responsibility                                    |
-| ------------------- | ------------------------------------------------- |
-| `trg_cek_pakan`     | Memvalidasi kecukupan stok                        |
-| `trg_mutasi_pakan`  | Memperbarui stok dan mencatat mutasi              |
-| `sp_catatan_harian` | Memproses pemberian pakan dan panen secara atomik |
+| Folder | Isi |
+| --- | --- |
+| `frontend/` | halaman dan script frontend |
+| `backend/` | API PHP dan seluruh akses database, lihat [backend/README.md](backend/README.md) |
+| `deploy/` | skrip deploy dan unit systemd |
+| `laporan-uts/` | laporan dan diagram |
 
-## Database Tables
+## Database
 
-`pakan` · `pemberian_pakan` · `panen_telur` · `log_stok_pakan`
+Koleksi MongoDB: `pakan`, `catatan_harian`, `log_stok_pakan`, `users`,
+`counters`. Desain koleksi, indeks, dan alasan keputusannya ada di
+[backend/db/mongodb/README.md](backend/db/mongodb/README.md).
 
 ## Getting Started
 
-[go here](GETTING_STARTED.md)
+[backend/README.md](backend/README.md)
 
 ## Project
 

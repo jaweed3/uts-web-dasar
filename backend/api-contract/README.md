@@ -1,6 +1,6 @@
 # SiKandang API — Bruno OpenCollection
 
-Collection minimal untuk UTS project SiKandang.
+Collection minimal untuk API SiKandang.
 
 ## Import ke Bruno
 
@@ -11,12 +11,16 @@ Collection minimal untuk UTS project SiKandang.
 ## Endpoints
 
 - `GET /pakan`
+- `POST /pakan`
 - `GET /pakan/:id`
+- `PUT /pakan/:id`
+- `DELETE /pakan/:id`
 - `GET /catatan-harian`
 - `POST /catatan-harian`
+- `GET /riwayat-stok`
 
 ## Catatan
 
-- Ini adalah contract awal; endpoint harus disesuaikan jika route PHP kalian berbeda.
-- `POST /catatan-harian` diasumsikan mengembalikan HTTP `201` ketika sukses.
-- Request POST mencatat pemberian pakan dan panen telur dalam satu transaksi.
+- Route lengkap dan status code mengikuti `backend/README.md`.
+- `POST /catatan-harian` mengembalikan HTTP `201` ketika sukses, `422` kalau stok kurang.
+- Request `POST /catatan-harian` mencatat pemberian pakan dan panen telur dalam satu dokumen.

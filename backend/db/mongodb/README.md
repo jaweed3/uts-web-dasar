@@ -1,16 +1,23 @@
 # SiKandang — Database MongoDB
 
-Migrasi database SiKandang dari MariaDB ke MongoDB. Migrasi ini sekalian
-dipakai untuk UAS Basis Data 2 (NoSQL), jadi keputusan desainnya ditulis
-eksplisit di sini, bukan cuma hasil akhir kodenya.
+Desain database MongoDB SiKandang dan alasan keputusannya, ditulis
+eksplisit karena sekalian dipakai untuk UAS Basis Data 2 (NoSQL). Dulu
+skemanya relasional (MariaDB) dengan trigger dan stored procedure;
+seluruh logikanya sekarang ada di koleksi MongoDB dan kode aplikasi.
 
-File SQL lama di `backend/db/*.sql` **tidak dihapus**. Statusnya sekarang
-legacy: referensi skema relasional asal dan bahan perbandingan di laporan.
-Jalur aktif aplikasi adalah MongoDB.
+## Struktur file
+
+| File | Isi |
+| --- | --- |
+| `setup.php` | orkestrator: buat koleksi, pasang validator, indeks, seed |
+| `schema.php` | validator `$jsonSchema` per koleksi |
+| `seed.php` | data seed pakan dan admin |
+| `cli.php` | guard CLI + pemuat kode aplikasi untuk script di folder ini |
+| `test-users.php` | uji manual `UserRepository` |
 
 ## Pemetaan tabel ke koleksi
 
-| MariaDB (legacy) | MongoDB | Keputusan |
+| MariaDB (dulu) | MongoDB | Keputusan |
 | --- | --- | --- |
 | `pakan` | koleksi `pakan` | Dokumen master, satu dokumen per jenis pakan |
 | `pemberian_pakan` + `panen_telur` | koleksi `catatan_harian` | Digabung jadi satu dokumen, panen di-embed |
@@ -71,7 +78,9 @@ jadi dua request bersamaan tidak akan dapat nomor yang sama.
 
 ## Pengganti trigger dan stored procedure
 
-Tiga logika yang dulu hidup di database sekarang pindah ke repository:
+Tiga logika yang dulu hidup di database sekarang pindah ke repository.
+Semua penulisan `log_stok_pakan` lewat satu pintu, `LogStokRepository`,
+sedangkan `$lookup` nama pakan dipakai bersama lewat `core/PakanLookup`:
 
 | Dulu (MariaDB) | Sekarang (MongoDB + PHP) |
 | --- | --- |
@@ -93,9 +102,8 @@ ditulis. Kalau penulisan catatan gagal, stok dikembalikan dengan `$inc`
 balik. Di laporan UAS ini layak disebut sebagai trade-off: konsistensi
 dijaga di level aplikasi, bukan di level database.
 
-Satu perbaikan sekalian: penambahan stok lewat `PUT /pakan/{id}` dan stok
-awal pakan baru sekarang ikut tercatat di `log_stok_pakan`. Di versi
-MariaDB ini belum tercatat karena tidak ada trigger `AFTER UPDATE`.
+Penambahan stok lewat `PUT /pakan/{id}` dan stok awal pakan baru juga
+ikut tercatat di `log_stok_pakan`.
 
 ## Indeks
 
@@ -110,8 +118,9 @@ Dibuat oleh `setup.php` (idempotent, aman dijalankan ulang):
 
 ## Validasi dokumen
 
-`setup.php` juga memasang `$jsonSchema` validator per koleksi, pengganti
-`NOT NULL` dan `CHECK` di SQL: `stok_kg >= 0`, `jumlah_pakan_kg > 0`,
+`schema.php` mendefinisikan validator `$jsonSchema` per koleksi dan
+`setup.php` yang memasangnya, pengganti `NOT NULL` dan `CHECK` di SQL:
+`stok_kg >= 0`, `jumlah_pakan_kg > 0`,
 `jumlah_telur >= 0`, dan seterusnya. Validasi di aplikasi tetap jalan
 duluan, validator ini pagar terakhir di sisi database.
 
