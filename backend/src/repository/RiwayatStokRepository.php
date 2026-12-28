@@ -41,25 +41,7 @@ class RiwayatStokRepository
         }
 
         $pipeline[] = ['$sort' => ['_id' => -1]];
-        $pipeline[] = [
-            '$lookup' => [
-                'from' => 'pakan',
-                'localField' => 'id_pakan',
-                'foreignField' => '_id',
-                'as' => 'pakan',
-            ],
-        ];
-        $pipeline[] = [
-            '$addFields' => [
-                'nama_pakan' => [
-                    '$ifNull' => [
-                        ['$arrayElemAt' => ['$pakan.nama_pakan', 0]],
-                        '',
-                    ],
-                ],
-            ],
-        ];
-        $pipeline[] = ['$project' => ['pakan' => 0]];
+        $pipeline = array_merge($pipeline, PakanLookup::stages());
 
         $cursor = Mongo::collection('log_stok_pakan')->aggregate($pipeline);
 

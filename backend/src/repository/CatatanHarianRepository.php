@@ -48,29 +48,11 @@ class CatatanHarianRepository
 
     public function all(): array
     {
-        // Pengganti JOIN tiga tabel: $lookup ke koleksi pakan untuk nama_pakan.
-        $cursor = $this->catatan()->aggregate([
-            ['$sort' => ['_id' => -1]],
-            [
-                '$lookup' => [
-                    'from' => 'pakan',
-                    'localField' => 'id_pakan',
-                    'foreignField' => '_id',
-                    'as' => 'pakan',
-                ],
-            ],
-            [
-                '$addFields' => [
-                    'nama_pakan' => [
-                        '$ifNull' => [
-                            ['$arrayElemAt' => ['$pakan.nama_pakan', 0]],
-                            '',
-                        ],
-                    ],
-                ],
-            ],
-            ['$project' => ['pakan' => 0]],
-        ]);
+        // Pengganti JOIN tiga tabel: urut terbaru lalu $lookup nama pakan.
+        $cursor = $this->catatan()->aggregate(array_merge(
+            [['$sort' => ['_id' => -1]]],
+            PakanLookup::stages()
+        ));
 
         return array_map(fn (array $d) => $this->petakan($d), iterator_to_array($cursor));
     }
