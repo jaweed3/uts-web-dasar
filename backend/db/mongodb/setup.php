@@ -5,89 +5,37 @@
  *
  * Pengganti urutan import 01_schema.sql, 02_seed.sql, 03_triggers.sql,
  * 04_sp.sql di versi MariaDB. Script ini idempotent: aman dijalankan
- * berulang, seed hanya masuk kalau koleksi pakan masih kosong.
+ * berulang, seed hanya masuk kalau koleksi tujuannya masih kosong.
  *
- * Jalankan dari folder backend setelah composer install:
+ * Definisi validator ada di schema.php dan data seed di seed.php; file ini
+ * cuma urusan menjalankan keduanya. Jalankan dari folder backend setelah
+ * composer install:
  *   php db/mongodb/setup.php
  */
 
 use MongoDB\BSON\UTCDateTime;
+use MongoDB\Database as MongoDatabase;
 
 require_once __DIR__ . '/cli.php';
 
-$db = Mongo::db();
-$cfg = config();
+/** Pasang validator $jsonSchema, sekaligus buat koleksi yang belum ada. */
+function pasangValidator(MongoDatabase $db, array $validators): void
+{
+    $ada = iterator_to_array($db->listCollectionNames(), false);
 
-echo "Database: {$cfg['MONGO_DB']}\n";
+    foreach ($validators as $nama => $schema) {
+        $validator = ['$jsonSchema' => $schema];
 
-// --- Koleksi + validator ($jsonSchema), pengganti NOT NULL dan CHECK ---
+        if (in_array($nama, $ada, true)) {
+            $db->command([
+                'collMod' => $nama,
+                'validator' => $validator,
+                'validationLevel' => 'moderate',
+            ]);
+            echo "Validator diperbarui: $nama\n";
+            continue;
+        }
 
-$validators = [
-    'pakan' => [
-        'bsonType' => 'object',
-        'required' => ['nama_pakan', 'stok_kg'],
-        'properties' => [
-            'nama_pakan' => ['bsonType' => 'string', 'minLength' => 1, 'maxLength' => 100],
-            'stok_kg' => ['bsonType' => ['double', 'int', 'long'], 'minimum' => 0],
-        ],
-    ],
-    'catatan_harian' => [
-        'bsonType' => 'object',
-        'required' => ['kandang', 'id_pakan', 'jumlah_pakan_kg', 'tanggal', 'panen'],
-        'properties' => [
-            'kandang' => ['bsonType' => 'string', 'minLength' => 1, 'maxLength' => 50],
-            'id_pakan' => ['bsonType' => ['int', 'long']],
-            'jumlah_pakan_kg' => ['bsonType' => ['double', 'int', 'long'], 'minimum' => 0, 'exclusiveMinimum' => true],
-            'tanggal' => ['bsonType' => 'string', 'pattern' => '^\d{4}-\d{2}-\d{2}$'],
-            'panen' => [
-                'bsonType' => 'object',
-                'required' => ['jumlah_telur', 'berat_telur_kg'],
-                'properties' => [
-                    'jumlah_telur' => ['bsonType' => ['int', 'long'], 'minimum' => 0],
-                    'berat_telur_kg' => ['bsonType' => ['double', 'int', 'long'], 'minimum' => 0],
-                ],
-            ],
-        ],
-    ],
-    'users' => [
-        'bsonType' => 'object',
-        'required' => ['username', 'password_hash', 'nama', 'role'],
-        'properties' => [
-            'username' => ['bsonType' => 'string', 'minLength' => 3, 'maxLength' => 50, 'pattern' => '^[a-z0-9_.-]+$'],
-            'password_hash' => ['bsonType' => 'string', 'minLength' => 20],
-            'nama' => ['bsonType' => 'string', 'minLength' => 1, 'maxLength' => 100],
-            'role' => ['enum' => ['admin', 'petugas']],
-        ],
-    ],
-    'log_stok_pakan' => [
-        'bsonType' => 'object',
-        'required' => ['id_pakan', 'stok_sebelum', 'stok_sesudah', 'keterangan', 'tanggal'],
-        'properties' => [
-            'id_pakan' => ['bsonType' => ['int', 'long']],
-            'stok_sebelum' => ['bsonType' => ['double', 'int', 'long'], 'minimum' => 0],
-            'stok_sesudah' => ['bsonType' => ['double', 'int', 'long'], 'minimum' => 0],
-            'keterangan' => ['bsonType' => 'string', 'maxLength' => 255],
-            'tanggal' => ['bsonType' => 'date'],
-        ],
-    ],
-];
-
-$ada = [];
-foreach ($db->listCollections() as $koleksi) {
-    $ada[] = $koleksi->getName();
-}
-
-foreach ($validators as $nama => $schema) {
-    $validator = ['$jsonSchema' => $schema];
-
-    if (in_array($nama, $ada, true)) {
-        $db->command([
-            'collMod' => $nama,
-            'validator' => $validator,
-            'validationLevel' => 'moderate',
-        ]);
-        echo "Validator diperbarui: $nama\n";
-    } else {
         $db->createCollection($nama, [
             'validator' => $validator,
             'validationLevel' => 'moderate',
@@ -96,67 +44,85 @@ foreach ($validators as $nama => $schema) {
     }
 }
 
-// --- Indeks ---
+/** Indeks yang menopang query utama. createIndex idempotent, aman diulang. */
+function pasangIndeks(): void
+{
+    Mongo::collection('pakan')->createIndex(
+        ['nama_pakan' => 1],
+        ['unique' => true, 'name' => 'nama_pakan_unik']
+    );
+    Mongo::collection('catatan_harian')->createIndex(['id_pakan' => 1]);
+    Mongo::collection('catatan_harian')->createIndex(['tanggal' => -1]);
+    Mongo::collection('log_stok_pakan')->createIndex(['id_pakan' => 1, '_id' => -1]);
+    Mongo::collection('users')->createIndex(
+        ['username' => 1],
+        ['unique' => true, 'name' => 'username_unik']
+    );
 
-Mongo::collection('pakan')->createIndex(
-    ['nama_pakan' => 1],
-    ['unique' => true, 'name' => 'nama_pakan_unik']
-);
-Mongo::collection('catatan_harian')->createIndex(['id_pakan' => 1]);
-Mongo::collection('catatan_harian')->createIndex(['tanggal' => -1]);
-Mongo::collection('log_stok_pakan')->createIndex(['id_pakan' => 1, '_id' => -1]);
-Mongo::collection('users')->createIndex(
-    ['username' => 1],
-    ['unique' => true, 'name' => 'username_unik']
-);
+    echo "Indeks siap.\n";
+}
 
-echo "Indeks siap.\n";
+/** Seed pakan beserta log stok awal, sama dengan 02_seed.sql lama. */
+function seedPakan(array $seed): void
+{
+    $pakan = Mongo::collection('pakan');
 
-// --- Seed, sama dengan 02_seed.sql lama ---
-
-$pakan = Mongo::collection('pakan');
-
-if ($pakan->countDocuments() === 0) {
-    $seed = [
-        ['_id' => 1, 'nama_pakan' => 'Konsentrat', 'stok_kg' => 100.0],
-        ['_id' => 2, 'nama_pakan' => 'Bekatul', 'stok_kg' => 40.0],
-        ['_id' => 3, 'nama_pakan' => 'Jagung Giling', 'stok_kg' => 75.0],
-    ];
+    if ($pakan->countDocuments() > 0) {
+        echo "Seed pakan dilewati, koleksi pakan sudah berisi data.\n";
+        return;
+    }
 
     $sekarang = new UTCDateTime();
+    $log = new LogStokRepository();
+    $idTerakhir = 0;
 
     foreach ($seed as $dokumen) {
         $dokumen['created_at'] = $sekarang;
         $dokumen['updated_at'] = $sekarang;
         $pakan->insertOne($dokumen);
 
-        (new LogStokRepository())->catat(
+        $log->catat(
             $dokumen['_id'],
             0.0,
             (float) $dokumen['stok_kg'],
             "Stok awal {$dokumen['nama_pakan']}"
         );
+        $idTerakhir = max($idTerakhir, (int) $dokumen['_id']);
     }
 
-    Mongo::syncCounter('pakan', 3);
-    echo "Seed pakan masuk: 3 jenis pakan.\n";
-} else {
-    echo "Seed dilewati, koleksi pakan sudah berisi data.\n";
+    Mongo::syncCounter('pakan', $idTerakhir);
+    echo 'Seed pakan masuk: ' . count($seed) . " jenis pakan.\n";
 }
 
-// --- Seed admin demo, hanya kalau koleksi users masih kosong ---
-// Password awal bisa dioverride lewat env SIKANDANG_ADMIN_PASSWORD
-// sebelum setup pertama kali dijalankan. Wajib diganti setelah login
-// pertama, apalagi kalau situsnya bisa diakses publik.
+/** Seed admin demo, hanya kalau koleksi users masih kosong. */
+function seedAdmin(array $admin): void
+{
+    $users = new UserRepository();
 
-$users = new UserRepository();
+    if ($users->count() > 0) {
+        echo "Seed admin dilewati, koleksi users sudah berisi data.\n";
+        return;
+    }
 
-if ($users->count() === 0) {
-    $passwordAdmin = getenv('SIKANDANG_ADMIN_PASSWORD') ?: 'sikandang123';
-    $users->create('admin', $passwordAdmin, 'Administrator', 'admin');
-    echo "Seed admin masuk: username admin (password awal wajib diganti).\n";
-} else {
-    echo "Seed admin dilewati, koleksi users sudah berisi data.\n";
+    // Password awal wajib diganti setelah login pertama, apalagi kalau
+    // situsnya bisa diakses publik.
+    $password = getenv('SIKANDANG_ADMIN_PASSWORD') ?: $admin['password_default'];
+    $users->create($admin['username'], $password, $admin['nama'], $admin['role']);
+
+    echo "Seed admin masuk: username {$admin['username']} (password awal wajib diganti).\n";
 }
 
-echo "Selesai. Ping MongoDB: " . (Mongo::ping() ? 'OK' : 'GAGAL') . "\n";
+// --- Jalankan ---
+
+$db = Mongo::db();
+$cfg = config();
+$seed = require __DIR__ . '/seed.php';
+
+echo "Database: {$cfg['MONGO_DB']}\n";
+
+pasangValidator($db, require __DIR__ . '/schema.php');
+pasangIndeks();
+seedPakan($seed['pakan']);
+seedAdmin($seed['admin']);
+
+echo 'Selesai. Ping MongoDB: ' . (Mongo::ping() ? 'OK' : 'GAGAL') . "\n";
