@@ -11,22 +11,9 @@
  *   php db/mongodb/setup.php
  */
 
-if (PHP_SAPI !== 'cli') {
-    http_response_code(403);
-    exit("Script ini hanya untuk CLI.\n");
-}
-
-$autoload = dirname(__DIR__, 2) . '/vendor/autoload.php';
-if (!is_file($autoload)) {
-    fwrite(STDERR, "vendor/autoload.php tidak ditemukan. Jalankan composer install di folder backend.\n");
-    exit(1);
-}
-require_once $autoload;
-require_once dirname(__DIR__, 2) . '/src/config/config.php';
-require_once dirname(__DIR__, 2) . '/src/core/Mongo.php';
-require_once dirname(__DIR__, 2) . '/src/repository/UserRepository.php';
-
 use MongoDB\BSON\UTCDateTime;
+
+require_once __DIR__ . '/cli.php';
 
 $db = Mongo::db();
 $cfg = config();
