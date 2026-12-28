@@ -4,9 +4,9 @@
  * Tahap aggregation bersama untuk menempelkan nama_pakan ke dokumen yang
  * menyimpan id_pakan (catatan_harian dan log_stok_pakan).
  *
- * Pengganti JOIN ke tabel pakan di versi MariaDB: nama diambil saat baca
- * lewat $lookup, jadi ganti nama pakan langsung tercermin di dokumen lama
- * dan nama tidak perlu diduplikasi ke dokumen catatan.
+ * Nama pakan diambil saat baca lewat $lookup, jadi ganti nama pakan
+ * langsung tercermin di dokumen lama dan nama tidak perlu diduplikasi ke
+ * dokumen catatan.
  */
 class PakanLookup
 {

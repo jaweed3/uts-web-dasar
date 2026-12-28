@@ -3,9 +3,8 @@
 /**
  * Setup database MongoDB SiKandang: koleksi, validator, indeks, dan seed.
  *
- * Pengganti urutan import 01_schema.sql, 02_seed.sql, 03_triggers.sql,
- * 04_sp.sql di versi MariaDB. Script ini idempotent: aman dijalankan
- * berulang, seed hanya masuk kalau koleksi tujuannya masih kosong.
+ * Script ini idempotent: aman dijalankan berulang, seed hanya masuk kalau
+ * koleksi tujuannya masih kosong.
  *
  * Definisi validator ada di schema.php dan data seed di seed.php; file ini
  * cuma urusan menjalankan keduanya. Jalankan dari folder backend setelah
@@ -62,7 +61,7 @@ function pasangIndeks(): void
     echo "Indeks siap.\n";
 }
 
-/** Seed pakan beserta log stok awal, sama dengan 02_seed.sql lama. */
+/** Seed pakan beserta log stok awal. */
 function seedPakan(array $seed): void
 {
     $pakan = Mongo::collection('pakan');

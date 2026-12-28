@@ -8,8 +8,8 @@ use MongoDB\Operation\FindOneAndUpdate;
 /**
  * Koneksi MongoDB SiKandang.
  *
- * Pengganti core/Database.php (PDO/MariaDB). Semua repository mengambil
- * koleksi dari sini supaya URI dan nama database cukup diatur di .env.
+ * Semua repository mengambil koleksi dari sini supaya URI dan nama
+ * database cukup diatur di .env.
  */
 class Mongo
 {

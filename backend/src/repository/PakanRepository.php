@@ -11,8 +11,8 @@ use MongoDB\Operation\FindOneAndUpdate;
  *   { _id: 1, nama_pakan: "Konsentrat", stok_kg: 100.0,
  *     created_at: UTCDateTime, updated_at: UTCDateTime }
  *
- * _id integer dipertahankan dari skema lama supaya kontrak API frontend
- * (id_pakan berupa angka) tidak berubah.
+ * _id integer supaya kontrak API frontend (id_pakan berupa angka) tidak
+ * berubah.
  */
 class PakanRepository
 {

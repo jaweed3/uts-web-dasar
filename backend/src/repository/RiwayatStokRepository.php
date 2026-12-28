@@ -6,9 +6,9 @@ use MongoDB\Collection;
 /**
  * Repository riwayat stok di MongoDB.
  *
- * Koleksi log_stok_pakan bersifat append-only. Nama pakan diambil lewat
- * $lookup saat baca, jadi riwayat lama ikut menampilkan nama terbaru,
- * sama seperti JOIN log_stok_pakan ke pakan di versi MariaDB.
+ * Koleksi log_stok_pakan bersifat append-only (ditulis LogStokRepository).
+ * Nama pakan diambil lewat PakanLookup saat baca, jadi riwayat lama ikut
+ * menampilkan nama terbaru.
  */
 class RiwayatStokRepository
 {

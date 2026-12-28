@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Data seed awal, sama dengan isi 02_seed.sql versi MariaDB.
+ * Data seed awal aplikasi.
  *
  * Dipakai setup.php hanya kalau koleksi tujuannya masih kosong.
  * Password admin bisa dioverride lewat env SIKANDANG_ADMIN_PASSWORD
