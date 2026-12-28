@@ -1,6 +1,7 @@
 <?php
 
 use MongoDB\BSON\UTCDateTime;
+use MongoDB\Collection;
 
 /**
  * Repository riwayat stok di MongoDB.
@@ -11,6 +12,11 @@ use MongoDB\BSON\UTCDateTime;
  */
 class RiwayatStokRepository
 {
+    private function log(): Collection
+    {
+        return Mongo::collection('log_stok_pakan');
+    }
+
     private function petakan(array $dokumen): array
     {
         $tanggal = $dokumen['tanggal'] ?? null;
@@ -43,7 +49,7 @@ class RiwayatStokRepository
         $pipeline[] = ['$sort' => ['_id' => -1]];
         $pipeline = array_merge($pipeline, PakanLookup::stages());
 
-        $cursor = Mongo::collection('log_stok_pakan')->aggregate($pipeline);
+        $cursor = $this->log()->aggregate($pipeline);
 
         return array_map(fn (array $d) => $this->petakan($d), iterator_to_array($cursor));
     }

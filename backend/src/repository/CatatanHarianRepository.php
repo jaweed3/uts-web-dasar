@@ -1,6 +1,7 @@
 <?php
 
 use MongoDB\BSON\UTCDateTime;
+use MongoDB\Collection;
 use MongoDB\Operation\FindOneAndUpdate;
 
 /**
@@ -27,7 +28,7 @@ class CatatanHarianRepository
         $this->log = new LogStokRepository();
     }
 
-    private function catatan()
+    private function catatan(): Collection
     {
         return Mongo::collection('catatan_harian');
     }

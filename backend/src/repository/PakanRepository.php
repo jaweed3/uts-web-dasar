@@ -1,6 +1,7 @@
 <?php
 
 use MongoDB\BSON\UTCDateTime;
+use MongoDB\Collection;
 use MongoDB\Operation\FindOneAndUpdate;
 
 /**
@@ -22,7 +23,7 @@ class PakanRepository
         $this->log = new LogStokRepository();
     }
 
-    private function pakan()
+    private function pakan(): Collection
     {
         return Mongo::collection('pakan');
     }

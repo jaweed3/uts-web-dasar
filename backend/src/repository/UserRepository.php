@@ -1,6 +1,7 @@
 <?php
 
 use MongoDB\BSON\UTCDateTime;
+use MongoDB\Collection;
 use MongoDB\Driver\Exception\BulkWriteException;
 
 /**
@@ -17,7 +18,7 @@ use MongoDB\Driver\Exception\BulkWriteException;
  */
 class UserRepository
 {
-    private function users()
+    private function users(): Collection
     {
         return Mongo::collection('users');
     }
