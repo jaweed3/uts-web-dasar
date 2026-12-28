@@ -130,14 +130,12 @@ if ($pakan->countDocuments() === 0) {
         $dokumen['updated_at'] = $sekarang;
         $pakan->insertOne($dokumen);
 
-        Mongo::collection('log_stok_pakan')->insertOne([
-            '_id' => Mongo::nextId('log_stok_pakan'),
-            'id_pakan' => $dokumen['_id'],
-            'stok_sebelum' => 0.0,
-            'stok_sesudah' => $dokumen['stok_kg'],
-            'keterangan' => "Stok awal {$dokumen['nama_pakan']}",
-            'tanggal' => $sekarang,
-        ]);
+        (new LogStokRepository())->catat(
+            $dokumen['_id'],
+            0.0,
+            (float) $dokumen['stok_kg'],
+            "Stok awal {$dokumen['nama_pakan']}"
+        );
     }
 
     Mongo::syncCounter('pakan', 3);

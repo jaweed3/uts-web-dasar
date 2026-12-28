@@ -15,6 +15,13 @@ use MongoDB\Operation\FindOneAndUpdate;
  */
 class PakanRepository
 {
+    private LogStokRepository $log;
+
+    public function __construct()
+    {
+        $this->log = new LogStokRepository();
+    }
+
     private function pakan()
     {
         return Mongo::collection('pakan');
@@ -57,7 +64,7 @@ class PakanRepository
         ]);
 
         if ($stokAwal > 0) {
-            $this->catatLog($id, 0.0, round($stokAwal, 2), "Stok awal $namaPakan");
+            $this->log->catat($id, 0.0, $stokAwal, "Stok awal $namaPakan");
         }
 
         return $this->find($id);
@@ -85,10 +92,10 @@ class PakanRepository
 
         if ($sebelum !== null && $tambahan > 0) {
             $stokSebelum = round((float) $sebelum['stok_kg'], 2);
-            $this->catatLog(
+            $this->log->catat(
                 $id,
                 $stokSebelum,
-                round($stokSebelum + $tambahan, 2),
+                $stokSebelum + $tambahan,
                 "Penambahan stok manual ($tambahan kg)"
             );
         }
@@ -108,22 +115,9 @@ class PakanRepository
         $hasil = $this->pakan()->deleteOne(['_id' => $id]);
 
         if ($hasil->getDeletedCount() > 0) {
-            // Log ikut dibersihkan, sama seperti perilaku mode demo frontend.
-            Mongo::collection('log_stok_pakan')->deleteMany(['id_pakan' => $id]);
+            $this->log->hapusByPakan($id);
         }
 
         return $hasil->getDeletedCount();
-    }
-
-    private function catatLog(int $idPakan, float $sebelum, float $sesudah, string $keterangan): void
-    {
-        Mongo::collection('log_stok_pakan')->insertOne([
-            '_id' => Mongo::nextId('log_stok_pakan'),
-            'id_pakan' => $idPakan,
-            'stok_sebelum' => $sebelum,
-            'stok_sesudah' => $sesudah,
-            'keterangan' => $keterangan,
-            'tanggal' => new UTCDateTime(),
-        ]);
     }
 }

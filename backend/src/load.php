@@ -22,6 +22,7 @@ require_once __DIR__ . '/core/Response.php';
 require_once __DIR__ . '/core/Mongo.php';
 require_once __DIR__ . '/core/Validator.php';
 
+require_once __DIR__ . '/repository/LogStokRepository.php';
 require_once __DIR__ . '/repository/PakanRepository.php';
 require_once __DIR__ . '/repository/CatatanHarianRepository.php';
 require_once __DIR__ . '/repository/RiwayatStokRepository.php';

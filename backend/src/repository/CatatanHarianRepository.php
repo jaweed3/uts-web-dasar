@@ -20,6 +20,13 @@ use MongoDB\Operation\FindOneAndUpdate;
  */
 class CatatanHarianRepository
 {
+    private LogStokRepository $log;
+
+    public function __construct()
+    {
+        $this->log = new LogStokRepository();
+    }
+
     private function catatan()
     {
         return Mongo::collection('catatan_harian');
@@ -115,14 +122,12 @@ class CatatanHarianRepository
                 'created_at' => new UTCDateTime(),
             ]);
 
-            Mongo::collection('log_stok_pakan')->insertOne([
-                '_id' => Mongo::nextId('log_stok_pakan'),
-                'id_pakan' => $idPakan,
-                'stok_sebelum' => $stokSebelum,
-                'stok_sesudah' => round($stokSebelum - $jumlah, 2),
-                'keterangan' => "Pemberian #$idBeri - Kandang {$data['kandang']}",
-                'tanggal' => new UTCDateTime(),
-            ]);
+            $this->log->catat(
+                $idPakan,
+                $stokSebelum,
+                $stokSebelum - $jumlah,
+                "Pemberian #$idBeri - Kandang {$data['kandang']}"
+            );
         } catch (Throwable $e) {
             // Kompensasi pengganti ROLLBACK: kembalikan stok yang sudah terpotong
             // dan hapus catatan kalau sempat tersimpan sebelum log gagal.
