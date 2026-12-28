@@ -5,12 +5,6 @@ use MongoDB\Collection;
 use MongoDB\Database as MongoDatabase;
 use MongoDB\Operation\FindOneAndUpdate;
 
-/**
- * Koneksi MongoDB SiKandang.
- *
- * Semua repository mengambil koleksi dari sini supaya URI dan nama
- * database cukup diatur di .env.
- */
 class Mongo
 {
     private static ?Client $client = null;
@@ -27,8 +21,7 @@ class Mongo
             $cfg = config();
 
             self::$client = new Client($cfg['MONGO_URI'], [], [
-                // Dokumen dikembalikan sebagai array PHP biasa, bukan BSONDocument,
-                // supaya bentuknya mirip hasil fetch PDO dulu.
+                // Hasil query jadi array PHP, bukan objek BSON.
                 'typeMap' => [
                     'root' => 'array',
                     'document' => 'array',
@@ -52,12 +45,6 @@ class Mongo
         return self::db()->selectCollection($nama);
     }
 
-    /**
-     * Nomor urut berikutnya untuk sebuah koleksi, pengganti AUTO_INCREMENT.
-     *
-     * findOneAndUpdate + $inc itu atomik di MongoDB, jadi request yang
-     * bersamaan tidak akan menerima nomor yang sama.
-     */
     public static function nextId(string $koleksi): int
     {
         $counter = self::collection('counters')->findOneAndUpdate(
@@ -72,10 +59,6 @@ class Mongo
         return (int) $counter['seq'];
     }
 
-    /**
-     * Pastikan counter tidak tertinggal di belakang data yang sudah ada.
-     * Dipakai seed supaya ID hasil seed tidak bentrok dengan ID berikutnya.
-     */
     public static function syncCounter(string $koleksi, int $terakhir): void
     {
         self::collection('counters')->updateOne(

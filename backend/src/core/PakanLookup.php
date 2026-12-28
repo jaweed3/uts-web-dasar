@@ -1,18 +1,7 @@
 <?php
 
-/**
- * Tahap aggregation bersama untuk menempelkan nama_pakan ke dokumen yang
- * menyimpan id_pakan (catatan_harian dan log_stok_pakan).
- *
- * Nama pakan diambil saat baca lewat $lookup, jadi ganti nama pakan
- * langsung tercermin di dokumen lama dan nama tidak perlu diduplikasi ke
- * dokumen catatan.
- */
 class PakanLookup
 {
-    /**
-     * @return list<array<string, mixed>> tahap $lookup + $addFields + $project
-     */
     public static function stages(): array
     {
         return [

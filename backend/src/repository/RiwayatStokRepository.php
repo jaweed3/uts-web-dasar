@@ -3,13 +3,6 @@
 use MongoDB\BSON\UTCDateTime;
 use MongoDB\Collection;
 
-/**
- * Repository riwayat stok di MongoDB.
- *
- * Koleksi log_stok_pakan bersifat append-only (ditulis LogStokRepository).
- * Nama pakan diambil lewat PakanLookup saat baca, jadi riwayat lama ikut
- * menampilkan nama terbaru.
- */
 class RiwayatStokRepository
 {
     private function log(): Collection

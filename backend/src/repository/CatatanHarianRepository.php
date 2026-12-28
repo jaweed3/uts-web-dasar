@@ -4,21 +4,6 @@ use MongoDB\BSON\UTCDateTime;
 use MongoDB\Collection;
 use MongoDB\Operation\FindOneAndUpdate;
 
-/**
- * Repository catatan harian di MongoDB.
- *
- * Pemberian pakan dan hasil panen disimpan dalam satu dokumen
- * catatan_harian, panen di-embed karena relasinya one-to-one dan selalu
- * dibaca bersamaan:
- *
- *   { _id: 12, kandang: "A1", id_pakan: 1, jumlah_pakan_kg: 5.0,
- *     tanggal: "2026-10-27",
- *     panen: { jumlah_telur: 120, berat_telur_kg: 7.2 },
- *     created_at: UTCDateTime }
- *
- * Cek stok, potong stok, pencatatan log, dan kompensasi kalau gagal
- * dikerjakan method create() di bawah.
- */
 class CatatanHarianRepository
 {
     private LogStokRepository $log;
@@ -49,7 +34,6 @@ class CatatanHarianRepository
 
     public function all(): array
     {
-        // Urut terbaru, lalu tempel nama pakan lewat $lookup.
         $cursor = $this->catatan()->aggregate(array_merge(
             [['$sort' => ['_id' => -1]]],
             PakanLookup::stages()
@@ -64,9 +48,7 @@ class CatatanHarianRepository
         $jumlah = round((float) $data['jumlah_pakan_kg'], 2);
         $pakan = Mongo::collection('pakan');
 
-        // Cek stok dan potong stok dalam satu operasi atomik: filter
-        // stok_kg >= jumlah memastikan stok cukup, $set menguranginya.
-        // Kalau stok kurang, tidak ada dokumen yang cocok dan stok tidak berubah.
+        // Cek dan potong stok atomik: kalau stok kurang, dokumen tidak berubah.
         $sebelum = $pakan->findOneAndUpdate(
             ['_id' => $idPakan, 'stok_kg' => ['$gte' => $jumlah]],
             [[
@@ -90,8 +72,6 @@ class CatatanHarianRepository
         $idBeri = Mongo::nextId('catatan_harian');
 
         try {
-            // Pemberian + panen satu dokumen, jadi tidak ada keadaan
-            // setengah tersimpan.
             $this->catatan()->insertOne([
                 '_id' => $idBeri,
                 'kandang' => (string) $data['kandang'],
@@ -112,8 +92,7 @@ class CatatanHarianRepository
                 "Pemberian #$idBeri - Kandang {$data['kandang']}"
             );
         } catch (Throwable $e) {
-            // Kompensasi: kembalikan stok yang sudah terpotong dan hapus
-            // catatan kalau sempat tersimpan sebelum log gagal.
+            // Kompensasi manual karena MongoDB standalone tidak punya transaksi multi-dokumen.
             $pakan->updateOne(['_id' => $idPakan], ['$inc' => ['stok_kg' => $jumlah]]);
             $this->catatan()->deleteOne(['_id' => $idBeri]);
 

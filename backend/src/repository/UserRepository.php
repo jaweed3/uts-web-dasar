@@ -4,18 +4,6 @@ use MongoDB\BSON\UTCDateTime;
 use MongoDB\Collection;
 use MongoDB\Driver\Exception\BulkWriteException;
 
-/**
- * Repository users di MongoDB, fondasi auth SiKandang.
- *
- * Bentuk dokumen:
- *   { _id: 1, username: "admin", password_hash: "$2y$10$...",
- *     nama: "Administrator", role: "admin",
- *     created_at: UTCDateTime, updated_at: UTCDateTime }
- *
- * Password tidak pernah disimpan apa adanya, hanya hash bcrypt dari
- * password_hash(). Layer ini hanya urusan database: session, cookie,
- * dan halaman login adalah bagian backend/frontend.
- */
 class UserRepository
 {
     private function users(): Collection
@@ -23,7 +11,6 @@ class UserRepository
         return Mongo::collection('users');
     }
 
-    /** Bentuk aman untuk dikembalikan ke layer atas, tanpa password_hash. */
     private function petakan(array $dokumen): array
     {
         return [
@@ -39,13 +26,6 @@ class UserRepository
         return strtolower(trim($username));
     }
 
-    /**
-     * Buat user baru. Username dinormalisasi huruf kecil dan unik,
-     * ditegakkan indeks username_unik di database.
-     *
-     * @throws UsernameSudahDipakaiException kalau username sudah ada
-     * @throws InvalidArgumentException kalau role tidak dikenal
-     */
     public function create(string $username, string $password, string $nama, string $role = 'petugas'): array
     {
         if (!in_array($role, ['admin', 'petugas'], true)) {
@@ -77,7 +57,6 @@ class UserRepository
         return $this->findByUsername($username);
     }
 
-    /** Cari user berdasarkan username, null kalau tidak ada. Tanpa password_hash. */
     public function findByUsername(string $username): ?array
     {
         $dokumen = $this->users()->findOne(
@@ -87,12 +66,6 @@ class UserRepository
         return $dokumen === null ? null : $this->petakan($dokumen);
     }
 
-    /**
-     * Verifikasi kredensial login. Mengembalikan data user (tanpa
-     * password_hash) kalau username ada dan password cocok, null kalau
-     * salah satu gagal. Backend cukup membalas 401 untuk null, tanpa
-     * membedakan username tidak ada atau password salah.
-     */
     public function verifyPassword(string $username, string $password): ?array
     {
         $dokumen = $this->users()->findOne(
@@ -100,8 +73,7 @@ class UserRepository
         );
 
         if ($dokumen === null) {
-            // Tetap jalankan password_verify terhadap hash dummy supaya
-            // waktu respons tidak membocorkan username ada atau tidak.
+            // Verifikasi ke hash dummy supaya waktu respons tidak membocorkan username ada atau tidak.
             password_verify($password, '$2y$10$usesomesillystringfore7hnbRJHxXVLeakoG8K30oukPsA.ztMG');
             return null;
         }
@@ -110,7 +82,6 @@ class UserRepository
             return null;
         }
 
-        // Hash lama dengan cost di bawah standar sekarang dinaikkan diam-diam.
         if (password_needs_rehash((string) $dokumen['password_hash'], PASSWORD_BCRYPT)) {
             $this->users()->updateOne(
                 ['_id' => $dokumen['_id']],
@@ -124,10 +95,6 @@ class UserRepository
         return $this->petakan($dokumen);
     }
 
-    /**
-     * Ganti password setelah password lama terbukti benar.
-     * Mengembalikan false kalau user tidak ada atau password lama salah.
-     */
     public function changePassword(string $username, string $passwordLama, string $passwordBaru): bool
     {
         if ($this->verifyPassword($username, $passwordLama) === null) {

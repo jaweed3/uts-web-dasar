@@ -4,16 +4,6 @@ use MongoDB\BSON\UTCDateTime;
 use MongoDB\Collection;
 use MongoDB\Operation\FindOneAndUpdate;
 
-/**
- * Repository pakan di MongoDB.
- *
- * Bentuk dokumen:
- *   { _id: 1, nama_pakan: "Konsentrat", stok_kg: 100.0,
- *     created_at: UTCDateTime, updated_at: UTCDateTime }
- *
- * _id integer supaya kontrak API frontend (id_pakan berupa angka) tidak
- * berubah.
- */
 class PakanRepository
 {
     private LogStokRepository $log;
@@ -75,8 +65,6 @@ class PakanRepository
     {
         $tambahan = round($tambahStok ?? 0.0, 2);
 
-        // Satu operasi atomik: ganti nama (kalau diisi) dan tambah stok.
-        // Dokumen sebelum update dikembalikan untuk bahan log stok.
         $sebelum = $this->pakan()->findOneAndUpdate(
             ['_id' => $id],
             [[
@@ -102,7 +90,6 @@ class PakanRepository
         }
     }
 
-    /** Pengganti cek foreign key: pakan yang sudah dipakai catatan tidak boleh dihapus. */
     public function dipakaiDiCatatan(int $id): bool
     {
         return Mongo::collection('catatan_harian')->countDocuments(
