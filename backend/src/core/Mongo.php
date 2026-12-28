@@ -92,8 +92,3 @@ class Mongo
         return isset($hasil[0]['ok']) && (float) $hasil[0]['ok'] === 1.0;
     }
 }
-
-/** Stok pakan tidak mencukupi untuk pemberian yang diminta. */
-class StokTidakCukupException extends RuntimeException
-{
-}

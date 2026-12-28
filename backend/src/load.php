@@ -15,6 +15,9 @@ if (is_file($autoload)) {
 
 require_once __DIR__ . '/config/config.php';
 
+require_once __DIR__ . '/core/exception/StokTidakCukupException.php';
+require_once __DIR__ . '/core/exception/UsernameSudahDipakaiException.php';
+
 require_once __DIR__ . '/core/Response.php';
 require_once __DIR__ . '/core/Mongo.php';
 require_once __DIR__ . '/core/Validator.php';
