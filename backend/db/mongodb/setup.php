@@ -1,23 +1,10 @@
 <?php
 
-/**
- * Setup database MongoDB SiKandang: koleksi, validator, indeks, dan seed.
- *
- * Script ini idempotent: aman dijalankan berulang, seed hanya masuk kalau
- * koleksi tujuannya masih kosong.
- *
- * Definisi validator ada di schema.php dan data seed di seed.php; file ini
- * cuma urusan menjalankan keduanya. Jalankan dari folder backend setelah
- * composer install:
- *   php db/mongodb/setup.php
- */
-
 use MongoDB\BSON\UTCDateTime;
 use MongoDB\Database as MongoDatabase;
 
 require_once __DIR__ . '/cli.php';
 
-/** Pasang validator $jsonSchema, sekaligus buat koleksi yang belum ada. */
 function pasangValidator(MongoDatabase $db, array $validators): void
 {
     $ada = iterator_to_array($db->listCollectionNames(), false);
@@ -43,7 +30,6 @@ function pasangValidator(MongoDatabase $db, array $validators): void
     }
 }
 
-/** Indeks yang menopang query utama. createIndex idempotent, aman diulang. */
 function pasangIndeks(): void
 {
     Mongo::collection('pakan')->createIndex(
@@ -61,7 +47,6 @@ function pasangIndeks(): void
     echo "Indeks siap.\n";
 }
 
-/** Seed pakan beserta log stok awal. */
 function seedPakan(array $seed): void
 {
     $pakan = Mongo::collection('pakan');
@@ -93,7 +78,6 @@ function seedPakan(array $seed): void
     echo 'Seed pakan masuk: ' . count($seed) . " jenis pakan.\n";
 }
 
-/** Seed admin demo, hanya kalau koleksi users masih kosong. */
 function seedAdmin(array $admin): void
 {
     $users = new UserRepository();
@@ -103,15 +87,11 @@ function seedAdmin(array $admin): void
         return;
     }
 
-    // Password awal wajib diganti setelah login pertama, apalagi kalau
-    // situsnya bisa diakses publik.
     $password = getenv('SIKANDANG_ADMIN_PASSWORD') ?: $admin['password_default'];
     $users->create($admin['username'], $password, $admin['nama'], $admin['role']);
 
     echo "Seed admin masuk: username {$admin['username']} (password awal wajib diganti).\n";
 }
-
-// --- Jalankan ---
 
 $db = Mongo::db();
 $cfg = config();

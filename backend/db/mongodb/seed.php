@@ -1,13 +1,5 @@
 <?php
 
-/**
- * Data seed awal aplikasi.
- *
- * Dipakai setup.php hanya kalau koleksi tujuannya masih kosong.
- * Password admin bisa dioverride lewat env SIKANDANG_ADMIN_PASSWORD
- * sebelum setup pertama kali dijalankan.
- */
-
 return [
     'pakan' => [
         ['_id' => 1, 'nama_pakan' => 'Konsentrat', 'stok_kg' => 100.0],

@@ -1,13 +1,5 @@
 <?php
 
-/**
- * Validator $jsonSchema per koleksi, pengganti NOT NULL dan CHECK di SQL.
- *
- * Dipisah dari setup.php supaya skema bisa dibaca utuh tanpa kode
- * pembuat koleksi. Validasi di aplikasi (controller) tetap jalan duluan;
- * validator ini pagar terakhir di sisi database.
- */
-
 return [
     'pakan' => [
         'bsonType' => 'object',

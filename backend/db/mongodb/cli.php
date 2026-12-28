@@ -1,10 +1,5 @@
 <?php
 
-/**
- * Gerbang bersama script CLI di folder ini: tolak akses non-CLI, pastikan
- * Composer sudah diinstal, lalu muat seluruh kode aplikasi.
- */
-
 if (PHP_SAPI !== 'cli') {
     http_response_code(403);
     exit("Script ini hanya untuk CLI.\n");
