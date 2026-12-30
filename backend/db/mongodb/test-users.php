@@ -14,9 +14,8 @@ $cek = function (string $nama, bool $ok) use (&$gagal): void {
 };
 
 $cek('admin seed ditemukan', $users->findByUsername('admin') !== null);
-$cek('login admin password awal', $users->verifyPassword('admin', 'sikandang123') !== null);
-$cek('login admin password salah ditolak', $users->verifyPassword('admin', 'salah') === null);
-$cek('login user tidak ada ditolak', $users->verifyPassword('tidak-ada', 'sikandang123') === null);
+$cek('login admin password salah ditolak', $users->verifyPassword('admin', 'salah-pasti-xyz') === null);
+$cek('login user tidak ada ditolak', $users->verifyPassword('tidak-ada', 'apa-saja') === null);
 
 if ($users->findByUsername('petugas.uji') === null) {
     $baru = $users->create('Petugas.Uji', 'rahasia-uji', 'Petugas Uji', 'petugas');

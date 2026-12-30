@@ -32,9 +32,24 @@ function pasangValidator(MongoDatabase $db, array $validators): void
 
 function pasangIndeks(): void
 {
-    Mongo::collection('pakan')->createIndex(
+    $pakan = Mongo::collection('pakan');
+
+    try {
+        $pakan->dropIndex('nama_pakan_unik');
+    } catch (Throwable $e) {
+        // belum ada, abaikan
+    }
+
+    $pakan->createIndex(
         ['nama_pakan' => 1],
-        ['unique' => true, 'name' => 'nama_pakan_unik']
+        [
+            'unique' => true,
+            'name' => 'nama_pakan_unik',
+            // MongoDB tidak mengizinkan $exists:false di partial index;
+            // deleted_at:null mencocokkan dokumen aktif (field absen/null)
+            // dan mengecualikan dokumen yang sudah soft-delete (BSON date).
+            'partialFilterExpression' => ['deleted_at' => null],
+        ]
     );
     Mongo::collection('catatan_harian')->createIndex(['id_pakan' => 1]);
     Mongo::collection('catatan_harian')->createIndex(['tanggal' => -1]);
@@ -87,10 +102,17 @@ function seedAdmin(array $admin): void
         return;
     }
 
-    $password = getenv('SIKANDANG_ADMIN_PASSWORD') ?: $admin['password_default'];
+    $cfg = config();
+    $password = getenv('SIKANDANG_ADMIN_PASSWORD') ?: ($cfg['SIKANDANG_ADMIN_PASSWORD'] ?? '');
+
+    if ($password === '') {
+        fwrite(STDERR, "SIKANDANG_ADMIN_PASSWORD wajib diisi untuk seed admin pertama kali.\n");
+        exit(1);
+    }
+
     $users->create($admin['username'], $password, $admin['nama'], $admin['role']);
 
-    echo "Seed admin masuk: username {$admin['username']} (password awal wajib diganti).\n";
+    echo "Seed admin masuk: username {$admin['username']}.\n";
 }
 
 $db = Mongo::db();

@@ -15,6 +15,7 @@
   let sourcePill;
   let stockGrid;
   let latestBody;
+  let cuacaCard;
 
   function cacheElements() {
     loadAlert = document.getElementById("load-alert");
@@ -22,6 +23,7 @@
     sourcePill = document.getElementById("data-source");
     stockGrid = document.getElementById("stock-grid");
     latestBody = document.getElementById("latest-body");
+    cuacaCard = document.getElementById("cuaca-card");
   }
 
   function sum(items, field) {
@@ -262,6 +264,81 @@
     }
   }
 
+  function renderCuaca(cuaca) {
+    if (!cuacaCard) {
+      return;
+    }
+
+    if (!cuaca) {
+      cuacaCard.innerHTML =
+        '<p class="text-xs font-medium text-[#7f7f7f]">Data cuaca hanya tersedia saat terhubung ke API (bukan mode demo).</p>';
+      return;
+    }
+
+    cuacaCard.innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-5">
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-[0.08em] text-[#7f7f7f]">${UI.escapeHTML(
+              cuaca.lokasi || "Lokasi",
+            )}</p>
+            <p class="mt-1 font-display text-3xl font-extrabold text-[#2b2b2b]">${UI.formatNumber(
+              cuaca.suhu_c,
+              1,
+            )}°C</p>
+          </div>
+          <div class="text-xs leading-5 text-[#595959]">
+            <p class="font-bold text-[#2b2b2b]">${UI.escapeHTML(
+              cuaca.kondisi || "-",
+            )}</p>
+            <p>Kelembapan ${UI.formatNumber(
+              cuaca.kelembapan,
+              0,
+            )}% • Angin ${UI.formatNumber(
+              cuaca.kecepatan_angin_kmj,
+              1,
+            )} km/j</p>
+            <p>Curah hujan ${UI.formatNumber(cuaca.curah_hujan_mm, 1)} mm</p>
+          </div>
+        </div>
+        <p class="text-[10px] font-medium text-[#7f7f7f]">Sumber: ${UI.escapeHTML(
+          cuaca.sumber || "Open-Meteo",
+        )}</p>
+      </div>
+    `;
+  }
+
+  function renderCuacaError(message) {
+    if (!cuacaCard) {
+      return;
+    }
+
+    cuacaCard.innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <p class="text-xs font-medium text-rose-600">${UI.escapeHTML(message)}</p>
+        <button type="button" data-retry-cuaca class="rounded-lg border border-[#cccccc] bg-white px-3 py-1.5 text-[11px] font-bold text-[#3f3f3f] transition hover:bg-[#f2f2f2]">Coba lagi</button>
+      </div>
+    `;
+  }
+
+  async function loadCuaca() {
+    if (!cuacaCard) {
+      return;
+    }
+
+    cuacaCard.innerHTML =
+      '<p class="text-xs font-medium text-[#7f7f7f]">Memuat data cuaca...</p>';
+
+    try {
+      const cuaca = await window.SiKandangAPI.getCuaca();
+      renderCuaca(cuaca);
+    } catch (error) {
+      renderCuacaError(
+        error && error.message ? error.message : "Gagal memuat data cuaca.",
+      );
+    }
+  }
+
   function maybeShowDemoNotice(info) {
     if (!info || info.mode !== "demo" || !info.fallback) {
       return;
@@ -328,8 +405,12 @@
       if (event.target.closest("[data-retry-load]")) {
         load();
       }
+      if (event.target.closest("[data-retry-cuaca]")) {
+        loadCuaca();
+      }
     });
 
     load();
+    loadCuaca();
   });
 })();

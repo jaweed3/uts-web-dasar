@@ -7,6 +7,7 @@ return [
         'properties' => [
             'nama_pakan' => ['bsonType' => 'string', 'minLength' => 1, 'maxLength' => 100],
             'stok_kg' => ['bsonType' => ['double', 'int', 'long'], 'minimum' => 0],
+            'deleted_at' => ['bsonType' => 'date'],
         ],
     ],
     'catatan_harian' => [
@@ -25,6 +26,7 @@ return [
                     'berat_telur_kg' => ['bsonType' => ['double', 'int', 'long'], 'minimum' => 0],
                 ],
             ],
+            'deleted_at' => ['bsonType' => 'date'],
         ],
     ],
     'users' => [

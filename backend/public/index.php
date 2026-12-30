@@ -1,5 +1,4 @@
 <?php
-
 require_once __DIR__ . '/../src/bootstrap.php';
 
 $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
@@ -21,6 +20,7 @@ $path = '/' . trim($path, '/');
 $pakanController   = new PakanController();
 $catatanController = new CatatanHarianController();
 $riwayatController = new RiwayatStokController();
+$cuacaController   = new CuacaController();
 
 try {
     if ($method === 'GET' && $path === '/pakan') {
@@ -37,8 +37,14 @@ try {
         $catatanController->index();
     } elseif ($method === 'POST' && $path === '/catatan-harian') {
         $catatanController->store();
+    } elseif ($method === 'PUT' && preg_match('#^/catatan-harian/(\d+)$#', $path, $m)) {
+        $catatanController->update((int) $m[1]);
+    } elseif ($method === 'DELETE' && preg_match('#^/catatan-harian/(\d+)$#', $path, $m)) {
+        $catatanController->destroy((int) $m[1]);
     } elseif ($method === 'GET' && $path === '/riwayat-stok') {
         $riwayatController->index();
+    } elseif ($method === 'GET' && $path === '/cuaca') {
+        $cuacaController->index();
     } else {
         Response::error('Endpoint tidak ditemukan', 404);
     }
@@ -48,5 +54,6 @@ try {
     Response::error('Terjadi kesalahan pada database', 500);
 } catch (Throwable $e) {
     error_log('[SERVER] ' . $e->getMessage());
+
     Response::error('Terjadi kesalahan pada server', 500);
 }

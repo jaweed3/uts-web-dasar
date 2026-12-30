@@ -1,5 +1,4 @@
 <?php
-
 class CatatanHarianController
 {
     private CatatanHarianRepository $repo;
@@ -14,11 +13,10 @@ class CatatanHarianController
 
     public function index(): void
     {
-        $data = $this->repo->all();
-        Response::success($data);
+        Response::success($this->repo->all());
     }
 
-    public function store(): void
+    private function bacaBody(): array
     {
         $raw = file_get_contents('php://input');
         $body = [];
@@ -30,6 +28,11 @@ class CatatanHarianController
             }
         }
 
+        return $body;
+    }
+
+    private function validasi(array $body): ?array
+    {
         $validator = Validator::make($body)
             ->required('kandang', 'Kandang')
             ->maxLength('kandang', 'Kandang', 50)
@@ -46,37 +49,87 @@ class CatatanHarianController
 
         if ($validator->fails()) {
             Response::error('Validasi gagal', 400, $validator->errors());
-
-            return;
+            return null;
         }
 
-        $idPakan = (int) $body['id_pakan'];
-
-        $cekPakan = $this->pakanRepo->find($idPakan);
-        if ($cekPakan === null) {
-            Response::error('Pakan tidak ditemukan', 404);
-
-            return;
-        }
-
-        // Siapin data
-        $data = [
+        return [
             'kandang' => trim((string) $body['kandang']),
-            'id_pakan' => $idPakan,
+            'id_pakan' => (int) $body['id_pakan'],
             'jumlah_pakan_kg' => (float) $body['jumlah_pakan_kg'],
             'jumlah_telur' => (int) $body['jumlah_telur'],
             'berat_telur_kg' => (float) $body['berat_telur_kg'],
             'tanggal' => (string) $body['tanggal'],
         ];
+    }
+
+    public function store(): void
+    {
+        $data = $this->validasi($this->bacaBody());
+        if ($data === null) {
+            return;
+        }
+
+        if ($this->pakanRepo->find($data['id_pakan']) === null) {
+            Response::error('Pakan tidak ditemukan', 404);
+            return;
+        }
 
         try {
             $hasil = $this->repo->create($data);
         } catch (StokTidakCukupException $e) {
-            // Pengganti SIGNAL SQLSTATE '45000' dari trigger lama.
             Response::error($e->getMessage(), 422);
             return;
         }
 
         Response::success($hasil, 'Catatan harian berhasil disimpan', 201);
+    }
+
+    public function update(int $id): void
+    {
+        if ($this->repo->find($id) === null) {
+            Response::error('Catatan harian tidak ditemukan', 404);
+            return;
+        }
+
+        $data = $this->validasi($this->bacaBody());
+        if ($data === null) {
+            return;
+        }
+
+        if ($this->pakanRepo->find($data['id_pakan']) === null) {
+            Response::error('Pakan tidak ditemukan', 404);
+            return;
+        }
+
+        try {
+            $hasil = $this->repo->update($id, $data);
+        } catch (StokTidakCukupException $e) {
+            Response::error($e->getMessage(), 422);
+            return;
+        } catch (RuntimeException $e) {
+            if ($e->getMessage() === 'pakan tidak ditemukan') {
+                Response::error('Pakan tidak ditemukan', 404);
+                return;
+            }
+
+            throw $e;
+        }
+
+        if ($hasil === null) {
+            Response::error('Catatan harian tidak ditemukan', 404);
+            return;
+        }
+
+        Response::success($hasil, 'Catatan harian berhasil diperbarui');
+    }
+
+    public function destroy(int $id): void
+    {
+        if (!$this->repo->delete($id)) {
+            Response::error('Catatan harian tidak ditemukan', 404);
+            return;
+        }
+
+        Response::success(null, 'Catatan harian berhasil dihapus');
     }
 }

@@ -18,6 +18,11 @@ class PakanRepository
         return Mongo::collection('pakan');
     }
 
+    private function filterAktif(): array
+    {
+        return ['deleted_at' => ['$exists' => false]];
+    }
+
     private function petakan(array $dokumen): array
     {
         return [
@@ -29,14 +34,14 @@ class PakanRepository
 
     public function all(): array
     {
-        $cursor = $this->pakan()->find([], ['sort' => ['_id' => 1]]);
+        $cursor = $this->pakan()->find($this->filterAktif(), ['sort' => ['_id' => 1]]);
 
         return array_map(fn (array $d) => $this->petakan($d), iterator_to_array($cursor));
     }
 
     public function find(int $id): ?array
     {
-        $dokumen = $this->pakan()->findOne(['_id' => $id]);
+        $dokumen = $this->pakan()->findOne(['_id' => $id] + $this->filterAktif());
 
         return $dokumen === null ? null : $this->petakan($dokumen);
     }
@@ -66,7 +71,7 @@ class PakanRepository
         $tambahan = round($tambahStok ?? 0.0, 2);
 
         $sebelum = $this->pakan()->findOneAndUpdate(
-            ['_id' => $id],
+            ['_id' => $id] + $this->filterAktif(),
             [[
                 '$set' => [
                     'nama_pakan' => $namaPakan === null
@@ -93,19 +98,20 @@ class PakanRepository
     public function dipakaiDiCatatan(int $id): bool
     {
         return Mongo::collection('catatan_harian')->countDocuments(
-            ['id_pakan' => $id],
+            ['id_pakan' => $id, 'deleted_at' => ['$exists' => false]],
             ['limit' => 1]
         ) > 0;
     }
 
     public function delete(int $id): int
     {
-        $hasil = $this->pakan()->deleteOne(['_id' => $id]);
+        $sekarang = new UTCDateTime();
 
-        if ($hasil->getDeletedCount() > 0) {
-            $this->log->hapusByPakan($id);
-        }
+        $hasil = $this->pakan()->updateOne(
+            ['_id' => $id] + $this->filterAktif(),
+            ['$set' => ['deleted_at' => $sekarang, 'updated_at' => $sekarang]]
+        );
 
-        return $hasil->getDeletedCount();
+        return $hasil->getModifiedCount();
     }
 }

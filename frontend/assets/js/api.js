@@ -575,8 +575,8 @@
       fallback: fallbackToDemo,
       lastError: lastConnectionError ? lastConnectionError.message : "",
       capabilities: {
-        editCatatan: mode === "demo",
-        deleteCatatan: mode === "demo",
+        editCatatan: true,
+        deleteCatatan: true,
       },
     };
   }
@@ -929,11 +929,19 @@
   async function updateCatatan(id, input) {
     await init();
 
-    if (mode !== "demo") {
-      throw new DataError(
-        "Edit catatan belum tersedia di API backend. Gunakan mode demo.",
-        501,
-      );
+    if (mode === "api") {
+      const payload = await apiRequest(`/catatan-harian/${id}`, {
+        method: "PUT",
+        body: {
+          kandang: String(input.kandang || "").trim(),
+          id_pakan: Number(input.id_pakan),
+          jumlah_pakan_kg: toNumber(input.jumlah_pakan_kg),
+          jumlah_telur: Math.trunc(toNumber(input.jumlah_telur)),
+          berat_telur_kg: toNumber(input.berat_telur_kg),
+          tanggal: String(input.tanggal || ""),
+        },
+      });
+      return normalizeCatatan(payload.data);
     }
 
     return pause(DEMO_DELAY_MS).then(() => {
@@ -1021,11 +1029,9 @@
   async function deleteCatatan(id) {
     await init();
 
-    if (mode !== "demo") {
-      throw new DataError(
-        "Hapus catatan belum tersedia di API backend. Gunakan mode demo.",
-        501,
-      );
+    if (mode === "api") {
+      await apiRequest(`/catatan-harian/${id}`, { method: "DELETE" });
+      return true;
     }
 
     return pause(DEMO_DELAY_MS).then(() => {
@@ -1082,6 +1088,17 @@
     return true;
   }
 
+  async function getCuaca() {
+    await init();
+
+    if (mode !== "api") {
+      return null;
+    }
+
+    const payload = await apiRequest("/cuaca");
+    return (payload && payload.data) || null;
+  }
+
   window.SiKandangAPI = {
     init,
     getInfo,
@@ -1095,6 +1112,7 @@
     updateCatatan,
     deleteCatatan,
     getRiwayat,
+    getCuaca,
     resetDemo,
     DataError,
   };

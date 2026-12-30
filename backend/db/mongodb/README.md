@@ -60,7 +60,7 @@ disebut di laporan.
 
 | Koleksi | Indeks | Alasan |
 | --- | --- | --- |
-| `pakan` | `nama_pakan` unik | cegah nama pakan ganda |
+| `pakan` | `nama_pakan` unik (partial: `deleted_at: null`) | cegah nama pakan aktif ganda, nama lama boleh dipakai lagi setelah soft delete |
 | `catatan_harian` | `id_pakan` | cek pakan terpakai sebelum hapus, `$lookup` |
 | `catatan_harian` | `tanggal` menurun | daftar catatan terbaru |
 | `log_stok_pakan` | `id_pakan`, `_id` menurun | riwayat per pakan |
@@ -72,9 +72,10 @@ disebut di laporan.
   di aplikasi tetap jalan duluan, validator ini pagar terakhir.
 - `users`: `username` unik huruf kecil pola `^[a-z0-9_.-]+$`, `password_hash`
   bcrypt (tidak pernah keluar dari repository), `role` `admin`/`petugas`.
-- `setup.php` men-seed admin `admin` / `sikandang123` (bisa dioverride
-  `SIKANDANG_ADMIN_PASSWORD`) hanya kalau koleksi users kosong. Password awal
-  **wajib diganti** setelah login pertama.
+- `setup.php` men-seed admin hanya kalau koleksi users kosong, dengan password
+  dari env `SIKANDANG_ADMIN_PASSWORD` (wajib diisi; tidak ada password default
+  di repo). Password admin bisa diganti lewat `php db/mongodb/change-password.php
+  <username> <password_lama> <password_baru>`.
 - Layer auth: `verifyPassword()` (null = gagal, balas 401 tanpa membedakan
   sebab), `create()`, `changePassword()`.
 - Uji manual: `php db/mongodb/test-users.php`.

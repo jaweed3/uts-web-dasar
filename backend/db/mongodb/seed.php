@@ -10,6 +10,5 @@ return [
         'username' => 'admin',
         'nama' => 'Administrator',
         'role' => 'admin',
-        'password_default' => 'sikandang123',
     ],
 ];

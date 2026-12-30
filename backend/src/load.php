@@ -32,3 +32,4 @@ require_once __DIR__ . '/repository/UserRepository.php';
 require_once __DIR__ . '/controller/PakanController.php';
 require_once __DIR__ . '/controller/CatatanHarianController.php';
 require_once __DIR__ . '/controller/RiwayatStokController.php';
+require_once __DIR__ . '/controller/CuacaController.php';
