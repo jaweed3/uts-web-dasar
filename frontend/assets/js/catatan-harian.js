@@ -120,13 +120,34 @@
     return state.items.find((item) => Number(item.id_beri) === Number(id));
   }
 
+  function todayJakartaISO() {
+    // Batas tanggal mengikuti hari ini di Asia/Jakarta, sama dengan server,
+    // supaya pengguna di zona lain tidak ditolak untuk tanggal yang sah.
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Jakarta",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(new Date());
+  }
+
   function setDefaultDate() {
+    const hariIni = todayJakartaISO();
+    [form, editForm].forEach((formElement) => {
+      const dateInput =
+        formElement && formElement.elements
+          ? formElement.elements.tanggal
+          : null;
+      if (dateInput) {
+        dateInput.max = hariIni;
+      }
+    });
     if (!form) {
       return;
     }
     const dateInput = form.elements.tanggal;
     if (!dateInput.value) {
-      dateInput.value = UI.todayISO();
+      dateInput.value = hariIni;
     }
   }
 
@@ -509,6 +530,13 @@
 
     if (!/^\d{4}-\d{2}-\d{2}$/.test(raw.tanggal)) {
       UI.setFieldError(formElement, "tanggal", "Tanggal wajib diisi.");
+      valid = false;
+    } else if (raw.tanggal > todayJakartaISO()) {
+      UI.setFieldError(
+        formElement,
+        "tanggal",
+        "Tanggal tidak boleh melebihi hari ini.",
+      );
       valid = false;
     }
 

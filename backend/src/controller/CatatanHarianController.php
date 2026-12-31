@@ -51,7 +51,8 @@ class CatatanHarianController
             ->required('berat_telur_kg', 'Berat telur')
             ->number('berat_telur_kg', 'Berat telur', 0, 1000)
             ->required('tanggal', 'Tanggal')
-            ->date('tanggal', 'Tanggal');
+            ->date('tanggal', 'Tanggal')
+            ->dateNotAfterToday('tanggal', 'Tanggal');
 
         if ($validator->fails()) {
             Response::error('Validasi gagal', 400, $validator->errors());

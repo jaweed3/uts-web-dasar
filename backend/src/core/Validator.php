@@ -98,6 +98,23 @@ class Validator
         return $this;
     }
 
+    public function dateNotAfterToday(string $field, string $label, string $timezone = 'Asia/Jakarta'): self
+    {
+        $value = $this->data[$field] ?? null;
+
+        if ($value === null || $value === '' || isset($this->errors[$field])) {
+            return $this;
+        }
+
+        $hariIni = (new DateTime('now', new DateTimeZone($timezone)))->format('Y-m-d');
+
+        if ((string)$value > $hariIni) {
+            $this->errors[$field] = "$label tidak boleh melebihi hari ini";
+        }
+
+        return $this;
+    }
+
     public function minLength(string $field, string $label, int $min): self
     {
         $value = $this->data[$field] ?? null;
