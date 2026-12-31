@@ -288,7 +288,9 @@
           : `${items.length} dari ${state.items.length} mutasi`;
     }
 
-    renderStats(state.items);
+    // Kartu total mengikuti search/filter aktif, konsisten dengan
+    // daftar yang tampil, bukan total keseluruhan.
+    renderStats(items);
     renderPager(items);
 
     if (!items.length) {
