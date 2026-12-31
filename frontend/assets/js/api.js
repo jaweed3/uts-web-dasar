@@ -1050,11 +1050,17 @@
         );
       }
 
+      // Riwayat tidak ikut dihapus: sisa stok tercatat sebagai mutasi
+      // penghapusan, sama seperti mode API.
+      pushLog(
+        store,
+        item,
+        item.stok_kg,
+        0,
+        `Penghapusan pakan ${item.nama_pakan} (sisa stok dihapus)`,
+      );
       store.pakan = store.pakan.filter(
         (pakan) => Number(pakan.id_pakan) !== Number(id),
-      );
-      store.riwayat = store.riwayat.filter(
-        (log) => Number(log.id_pakan) !== Number(id),
       );
       saveStore();
       return true;

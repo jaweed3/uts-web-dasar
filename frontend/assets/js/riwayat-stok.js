@@ -135,6 +135,13 @@
     let masuk = 0;
 
     items.forEach((item) => {
+      // Sisa stok pakan yang dihapus bukan stok terpakai, jadi mutasi
+      // penghapusan pakan tidak ikut hitungan terpakai/masuk. Ia tetap
+      // terhitung di total mutasi dan tampil di daftar sebagai audit.
+      if (String(item.keterangan || "").startsWith("Penghapusan pakan")) {
+        return;
+      }
+
       const delta = Number(item.stok_sesudah) - Number(item.stok_sebelum);
 
       if (delta < 0) {

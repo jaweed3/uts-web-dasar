@@ -110,11 +110,28 @@ class PakanRepository
     {
         $sekarang = new UTCDateTime();
 
-        $hasil = $this->pakan()->updateOne(
+        $sebelum = $this->pakan()->findOneAndUpdate(
             ['_id' => $id] + $this->filterAktif($userId),
-            ['$set' => ['deleted_at' => $sekarang, 'updated_at' => $sekarang]]
+            ['$set' => ['deleted_at' => $sekarang, 'updated_at' => $sekarang]],
+            ['returnDocument' => FindOneAndUpdate::RETURN_DOCUMENT_BEFORE]
         );
 
-        return $hasil->getModifiedCount();
+        if ($sebelum === null) {
+            return 0;
+        }
+
+        // Sisa stok yang ikut terhapus tetap tercatat di riwayat supaya
+        // audit stok tidak kehilangan jejak. Keterangan diawali
+        // "Penghapusan pakan" agar kartu total tidak menghitungnya
+        // sebagai stok terpakai.
+        $this->log->catat(
+            $userId,
+            $id,
+            round((float) $sebelum['stok_kg'], 2),
+            0.0,
+            "Penghapusan pakan {$sebelum['nama_pakan']} (sisa stok dihapus)"
+        );
+
+        return 1;
     }
 }
