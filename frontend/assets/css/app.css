@@ -211,6 +211,10 @@ dialog.modal[open] {
   max-height: calc(100dvh - 2rem);
   overflow-y: auto;
   overscroll-behavior: contain;
+  /* Nama pakan panjang di teks konfirmasi membungkus di dalam modal,
+     tidak melebar keluar layar. */
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .skeleton {
@@ -518,6 +522,14 @@ html[data-auth="user"] [data-guest-only] {
 }
 
 .pakan-name {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* Sel nama dan keterangan riwayat stok: teks panjang membungkus,
+   tabel tidak ikut scroll horizontal. */
+.cell-wrap {
+  max-width: 16rem;
   overflow-wrap: anywhere;
   word-break: break-word;
 }

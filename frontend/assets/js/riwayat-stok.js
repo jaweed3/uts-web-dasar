@@ -254,7 +254,7 @@
         <td data-label="Waktu" class="whitespace-nowrap px-5 py-3.5 text-[13px] text-[#4f6656]">${UI.escapeHTML(
           UI.formatDateTime(item.tanggal)
         )}</td>
-        <td data-label="Pakan" class="px-5 py-3.5 text-[13px] font-extrabold text-[#1c2a22]">${UI.escapeHTML(
+        <td data-label="Pakan" class="cell-wrap px-5 py-3.5 text-[13px] font-extrabold text-[#1c2a22]">${UI.escapeHTML(
           item.nama_pakan
         )}</td>
         <td data-label="Sebelum (kg)" class="whitespace-nowrap px-5 py-3.5 text-[13px] text-[#4f6656]">${UI.formatNumber(
@@ -270,7 +270,7 @@
             }</span>
           </span>
         </td>
-        <td data-label="Keterangan" class="px-5 py-3.5 text-[12.5px] text-[#4f6656]">${UI.escapeHTML(
+        <td data-label="Keterangan" class="cell-wrap px-5 py-3.5 text-[12.5px] text-[#4f6656]">${UI.escapeHTML(
           item.keterangan
         )}</td>
       </tr>
