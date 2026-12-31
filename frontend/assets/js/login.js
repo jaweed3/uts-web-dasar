@@ -16,8 +16,6 @@
   let alertBox;
   let toggleButton;
   let modePill;
-  let demoPanel;
-  let demoFillButton;
 
   function cacheElements() {
     form = document.getElementById("login-form");
@@ -49,11 +47,6 @@
     modePill.title = isApi
       ? `Terhubung ke ${info.apiBase || "API"}`
       : "Backend tidak terdeteksi. Data dan akun disimpan di browser.";
-
-    if (demoPanel) {
-      demoPanel.hidden = isApi;
-      demoPanel.classList.toggle("hidden", isApi);
-    }
   }
 
   function clearFieldError(fieldName) {
@@ -105,19 +98,6 @@
       "aria-label",
       show ? "Sembunyikan password" : "Tampilkan password",
     );
-    passwordInput.focus();
-  }
-
-  function fillDemoAccount() {
-    if (!usernameInput || !passwordInput) {
-      return;
-    }
-
-    usernameInput.value = "admin";
-    passwordInput.value = "demo1234";
-    clearFieldError("username");
-    clearFieldError("password");
-    window.UI.hideAlert(alertBox);
     passwordInput.focus();
   }
 
@@ -188,10 +168,6 @@
 
     if (toggleButton) {
       toggleButton.addEventListener("click", togglePasswordVisibility);
-    }
-
-    if (demoFillButton) {
-      demoFillButton.addEventListener("click", fillDemoAccount);
     }
 
     if (window.SiKandangAPI) {
