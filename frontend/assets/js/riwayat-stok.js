@@ -155,10 +155,10 @@
       const active = page === current;
       buttons.push(`
         <button type="button" data-pg="${page}" aria-current="${active ? "page" : "false"}"
-          class="inline-flex h-8 min-w-8 items-center justify-center rounded-lg px-2.5 text-xs font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#595959] ${
+          class="inline-flex h-8 min-w-8 items-center justify-center rounded-lg px-2.5 text-xs font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 ${
             active
-              ? "bg-[#3f3f3f] text-white shadow-sm"
-              : "border border-[#cccccc] bg-white text-[#595959] hover:bg-[#f2f2f2]"
+              ? "bg-brand-700 text-white shadow-sm"
+              : "border border-[#d5e0d3] bg-white text-[#4f6656] hover:bg-[#f3f6ef]"
           }">${page}</button>
       `);
     }
@@ -204,24 +204,24 @@
         ? "text-rose-600"
         : delta > 0
           ? "text-brand-700"
-          : "text-[#2b2b2b]";
+          : "text-[#1c2a22]";
     const deltaBadge =
       delta < 0
         ? "bg-rose-50 text-rose-700"
         : delta > 0
           ? "bg-brand-50 text-brand-700"
-          : "bg-[#f2f2f2] text-[#595959]";
+          : "bg-[#f3f6ef] text-[#4f6656]";
 
     return `
-      <tr class="transition hover:bg-[#f2f2f2]/70">
-        <td data-label="#" class="whitespace-nowrap px-5 py-3.5 text-[12px] font-semibold text-[#7f7f7f]">#${item.id_log}</td>
-        <td data-label="Waktu" class="whitespace-nowrap px-5 py-3.5 text-[13px] text-[#595959]">${UI.escapeHTML(
+      <tr class="transition hover:bg-[#f3f6ef]/70">
+        <td data-label="#" class="whitespace-nowrap px-5 py-3.5 text-[12px] font-semibold text-[#74857a]">#${item.id_log}</td>
+        <td data-label="Waktu" class="whitespace-nowrap px-5 py-3.5 text-[13px] text-[#4f6656]">${UI.escapeHTML(
           UI.formatDateTime(item.tanggal)
         )}</td>
-        <td data-label="Pakan" class="px-5 py-3.5 text-[13px] font-extrabold text-[#2b2b2b]">${UI.escapeHTML(
+        <td data-label="Pakan" class="px-5 py-3.5 text-[13px] font-extrabold text-[#1c2a22]">${UI.escapeHTML(
           item.nama_pakan
         )}</td>
-        <td data-label="Sebelum (kg)" class="whitespace-nowrap px-5 py-3.5 text-[13px] text-[#595959]">${UI.formatNumber(
+        <td data-label="Sebelum (kg)" class="whitespace-nowrap px-5 py-3.5 text-[13px] text-[#4f6656]">${UI.formatNumber(
           item.stok_sebelum
         )}</td>
         <td data-label="Sesudah (kg)" class="whitespace-nowrap px-5 py-3.5">
@@ -234,7 +234,7 @@
             }</span>
           </span>
         </td>
-        <td data-label="Keterangan" class="px-5 py-3.5 text-[12.5px] text-[#595959]">${UI.escapeHTML(
+        <td data-label="Keterangan" class="px-5 py-3.5 text-[12.5px] text-[#4f6656]">${UI.escapeHTML(
           item.keterangan
         )}</td>
       </tr>
@@ -270,7 +270,7 @@
             title: "Tidak ada hasil",
             text: "Coba kata kunci lain atau ubah filter pakan.",
             action:
-              '<button type="button" data-clear-filter class="mt-4 inline-flex items-center gap-1.5 rounded-lg border border-[#cccccc] bg-white px-3.5 py-2 text-xs font-bold text-[#2b2b2b] transition hover:bg-[#f2f2f2]">Bersihkan filter</button>',
+              '<button type="button" data-clear-filter class="mt-4 inline-flex items-center gap-1.5 rounded-lg border border-[#d5e0d3] bg-white px-3.5 py-2 text-xs font-bold text-[#1c2a22] transition hover:bg-[#f3f6ef]">Bersihkan filter</button>',
           })
         : UI.tableEmptyRow(6, {
             title: "Belum ada mutasi stok",

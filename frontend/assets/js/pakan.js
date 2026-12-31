@@ -117,42 +117,42 @@
         ? "text-amber-700"
         : meta.status === "critical"
           ? "text-rose-600"
-          : "text-[#2b2b2b]";
+          : "text-[#1c2a22]";
 
     const rowTone =
       meta.status === "warning"
         ? "bg-amber-50/30 hover:bg-amber-50/60"
         : meta.status === "critical"
           ? "bg-rose-50/30 hover:bg-rose-50/60"
-          : "hover:bg-[#f2f2f2]/70";
+          : "hover:bg-[#f3f6ef]/70";
 
     return `
       <tr class="transition ${rowTone}">
-        <td data-label="#" class="cell-index whitespace-nowrap px-5 py-3.5 text-[12px] font-semibold text-[#7f7f7f]">${String(
+        <td data-label="#" class="cell-index whitespace-nowrap px-5 py-3.5 text-[12px] font-semibold text-[#74857a]">${String(
           index + 1,
         ).padStart(2, "0")}</td>
         <td data-label="Nama Pakan" class="px-5 py-3.5">
           <div class="flex flex-col items-end gap-0.5 md:items-start">
-            <span class="text-[13px] font-extrabold text-[#2b2b2b]">${UI.escapeHTML(
+            <span class="text-[13px] font-extrabold text-[#1c2a22]">${UI.escapeHTML(
               item.nama_pakan,
             )}</span>
-            <span class="text-[10px] font-medium text-[#7f7f7f]">ID #${item.id_pakan}</span>
+            <span class="text-[10px] font-medium text-[#74857a]">ID #${item.id_pakan}</span>
           </div>
         </td>
         <td data-label="Stok (kg)" class="whitespace-nowrap px-5 py-3.5">
           <span class="text-[13px] font-extrabold ${stockTone}">${UI.formatNumber(
             item.stok_kg,
           )}</span>
-          <span class="text-[11px] font-medium text-[#7f7f7f]">kg</span>
+          <span class="text-[11px] font-medium text-[#74857a]">kg</span>
         </td>
         <td data-label="Sisa Stok" class="px-5 py-3.5">
           <div class="progress-wrap flex min-w-[8rem] flex-col gap-1">
-            <div class="h-2 overflow-hidden rounded-full bg-[#f2f2f2]">
+            <div class="h-2 overflow-hidden rounded-full bg-[#f3f6ef]">
               <div class="progress-fill h-full rounded-full bg-gradient-to-r ${meta.barClass}" style="width:${meta.percent}%"></div>
             </div>
             <div class="flex items-center justify-between gap-2">
-              <span class="text-[10px] font-medium text-[#7f7f7f]">${meta.percent}%</span>
-              <span class="text-[10px] font-medium text-[#7f7f7f]">${UI.formatNumber(
+              <span class="text-[10px] font-medium text-[#74857a]">${meta.percent}%</span>
+              <span class="text-[10px] font-medium text-[#74857a]">${UI.formatNumber(
                 meta.initial,
               )} kg</span>
             </div>
@@ -193,7 +193,7 @@
         title: "Tidak ada hasil",
         text: "Coba kata kunci lain atau ubah filter status pakan.",
         action:
-          '<button type="button" data-clear-filter class="mt-4 inline-flex items-center gap-1.5 rounded-lg border border-[#cccccc] bg-white px-3.5 py-2 text-xs font-bold text-[#2b2b2b] transition hover:bg-[#f2f2f2]">Bersihkan filter</button>',
+          '<button type="button" data-clear-filter class="mt-4 inline-flex items-center gap-1.5 rounded-lg border border-[#d5e0d3] bg-white px-3.5 py-2 text-xs font-bold text-[#1c2a22] transition hover:bg-[#f3f6ef]">Bersihkan filter</button>',
       });
     } else {
       tableBody.innerHTML = items.map(pakanRow).join("");

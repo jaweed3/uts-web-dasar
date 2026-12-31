@@ -133,24 +133,24 @@
     return `
       <article class="group flex flex-col rounded-2xl border ${meta.borderClass} bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
         <div class="flex items-center justify-between gap-3">
-          <h3 class="truncate text-sm font-extrabold text-[#2b2b2b]">${UI.escapeHTML(
+          <h3 class="truncate text-sm font-extrabold text-[#1c2a22]">${UI.escapeHTML(
             pakan.nama_pakan,
           )}</h3>
           <span class="shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold ${meta.badgeClass}">${meta.label}</span>
         </div>
 
         <div class="mt-3 flex items-baseline gap-1.5">
-          <strong class="text-3xl font-extrabold tracking-[-0.01em] text-[#2b2b2b]">${UI.formatNumber(
+          <strong class="text-3xl font-extrabold tracking-[-0.01em] text-[#1c2a22]">${UI.formatNumber(
             pakan.stok_kg,
           )}</strong>
-          <span class="text-xs font-bold text-[#595959]">kg</span>
+          <span class="text-xs font-bold text-[#4f6656]">kg</span>
         </div>
 
         <div class="mt-4">
-          <div class="h-2 overflow-hidden rounded-full bg-[#f2f2f2]">
+          <div class="h-2 overflow-hidden rounded-full bg-[#f3f6ef]">
             <div class="progress-fill h-full rounded-full bg-gradient-to-r ${meta.barClass}" style="width:${meta.percent}%"></div>
           </div>
-          <p class="mt-2 text-[11px] font-medium text-[#7f7f7f]">${meta.note}</p>
+          <p class="mt-2 text-[11px] font-medium text-[#74857a]">${meta.note}</p>
         </div>
 
         <a href="pakan.html" class="mt-4 inline-flex w-fit items-center gap-1 text-[11px] font-bold text-brand-700 transition hover:gap-2 hover:text-brand-800">
@@ -170,7 +170,7 @@
 
     if (!pakan.length) {
       stockGrid.innerHTML = `
-        <div class="rounded-2xl border border-dashed border-[#cccccc] bg-white md:col-span-3">
+        <div class="rounded-2xl border border-dashed border-[#d5e0d3] bg-white md:col-span-3">
           ${UI.emptyState({
             title: "Belum ada data pakan",
             text: "Tambahkan jenis pakan terlebih dahulu supaya stok bisa dipantau dari beranda.",
@@ -204,24 +204,24 @@
       .slice(0, 4)
       .map(
         (item) => `
-          <tr class="transition hover:bg-[#f2f2f2]/70">
-            <td data-label="Tanggal" class="whitespace-nowrap px-5 py-3.5 text-[13px] text-[#595959]">${UI.formatDate(
+          <tr class="transition hover:bg-[#f3f6ef]/70">
+            <td data-label="Tanggal" class="whitespace-nowrap px-5 py-3.5 text-[13px] text-[#4f6656]">${UI.formatDate(
               item.tanggal,
             )}</td>
-            <td data-label="Kandang" class="whitespace-nowrap px-5 py-3.5 text-[13px] font-extrabold text-[#2b2b2b]">${UI.escapeHTML(
+            <td data-label="Kandang" class="whitespace-nowrap px-5 py-3.5 text-[13px] font-extrabold text-[#1c2a22]">${UI.escapeHTML(
               item.kandang,
             )}</td>
-            <td data-label="Pakan" class="px-5 py-3.5 text-[13px] text-[#595959]">${UI.escapeHTML(
+            <td data-label="Pakan" class="px-5 py-3.5 text-[13px] text-[#4f6656]">${UI.escapeHTML(
               item.nama_pakan,
             )}</td>
-            <td data-label="Jumlah" class="whitespace-nowrap px-5 py-3.5 text-[13px] text-[#595959]">${UI.formatNumber(
+            <td data-label="Jumlah" class="whitespace-nowrap px-5 py-3.5 text-[13px] text-[#4f6656]">${UI.formatNumber(
               item.jumlah_pakan_kg,
             )} kg</td>
-            <td data-label="Telur" class="whitespace-nowrap px-5 py-3.5 text-[13px] text-[#595959]">${UI.formatNumber(
+            <td data-label="Telur" class="whitespace-nowrap px-5 py-3.5 text-[13px] text-[#4f6656]">${UI.formatNumber(
               item.jumlah_telur,
               0,
             )} butir</td>
-            <td data-label="Berat" class="whitespace-nowrap px-5 py-3.5 text-[13px] text-[#595959]">${UI.formatNumber(
+            <td data-label="Berat" class="whitespace-nowrap px-5 py-3.5 text-[13px] text-[#4f6656]">${UI.formatNumber(
               item.berat_telur_kg,
             )} kg</td>
           </tr>
@@ -271,7 +271,7 @@
 
     if (!cuaca) {
       cuacaCard.innerHTML =
-        '<p class="text-xs font-medium text-[#7f7f7f]">Data cuaca hanya tersedia saat terhubung ke API (bukan mode demo).</p>';
+        '<p class="text-xs font-medium text-[#74857a]">Data cuaca hanya tersedia saat terhubung ke API (bukan mode demo).</p>';
       return;
     }
 
@@ -279,16 +279,16 @@
       <div class="flex flex-wrap items-center justify-between gap-4">
         <div class="flex flex-wrap items-center gap-5">
           <div>
-            <p class="text-[10px] font-bold uppercase tracking-[0.08em] text-[#7f7f7f]">${UI.escapeHTML(
+            <p class="text-[10px] font-bold uppercase tracking-[0.08em] text-[#74857a]">${UI.escapeHTML(
               cuaca.lokasi || "Lokasi",
             )}</p>
-            <p class="mt-1 font-display text-3xl font-extrabold text-[#2b2b2b]">${UI.formatNumber(
+            <p class="mt-1 font-display text-3xl font-extrabold text-[#1c2a22]">${UI.formatNumber(
               cuaca.suhu_c,
               1,
             )}°C</p>
           </div>
-          <div class="text-xs leading-5 text-[#595959]">
-            <p class="font-bold text-[#2b2b2b]">${UI.escapeHTML(
+          <div class="text-xs leading-5 text-[#4f6656]">
+            <p class="font-bold text-[#1c2a22]">${UI.escapeHTML(
               cuaca.kondisi || "-",
             )}</p>
             <p>Kelembapan ${UI.formatNumber(
@@ -301,7 +301,7 @@
             <p>Curah hujan ${UI.formatNumber(cuaca.curah_hujan_mm, 1)} mm</p>
           </div>
         </div>
-        <p class="text-[10px] font-medium text-[#7f7f7f]">Sumber: ${UI.escapeHTML(
+        <p class="text-[10px] font-medium text-[#74857a]">Sumber: ${UI.escapeHTML(
           cuaca.sumber || "Open-Meteo",
         )}</p>
       </div>
@@ -316,7 +316,7 @@
     cuacaCard.innerHTML = `
       <div class="flex flex-wrap items-center justify-between gap-3">
         <p class="text-xs font-medium text-rose-600">${UI.escapeHTML(message)}</p>
-        <button type="button" data-retry-cuaca class="rounded-lg border border-[#cccccc] bg-white px-3 py-1.5 text-[11px] font-bold text-[#3f3f3f] transition hover:bg-[#f2f2f2]">Coba lagi</button>
+        <button type="button" data-retry-cuaca class="rounded-lg border border-[#d5e0d3] bg-white px-3 py-1.5 text-[11px] font-bold text-[#15803d] transition hover:bg-[#f3f6ef]">Coba lagi</button>
       </div>
     `;
   }
@@ -327,7 +327,7 @@
     }
 
     cuacaCard.innerHTML =
-      '<p class="text-xs font-medium text-[#7f7f7f]">Memuat data cuaca...</p>';
+      '<p class="text-xs font-medium text-[#74857a]">Memuat data cuaca...</p>';
 
     try {
       const cuaca = await window.SiKandangAPI.getCuaca();

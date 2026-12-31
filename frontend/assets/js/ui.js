@@ -127,8 +127,8 @@
     let status = "success";
     let label = "Aman";
     let badgeClass = "bg-brand-100 text-brand-800";
-    let barClass = "from-brand-600 to-brand-500";
-    let borderClass = "border-[#cccccc]";
+    let barClass = "from-brand-700 to-brand-400";
+    let borderClass = "border-brand-200";
 
     if (value <= 0) {
       status = "critical";
@@ -172,7 +172,7 @@
 
     const isApi = info && info.mode === "api";
     element.className =
-      "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#cccccc] bg-white px-2.5 py-1 text-[10px] font-bold text-[#595959] shadow-sm";
+      "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#d5e0d3] bg-white px-2.5 py-1 text-[10px] font-bold text-[#4f6656] shadow-sm";
     element.innerHTML = `<span class="h-1.5 w-1.5 rounded-full ${
       isApi ? "bg-brand-500" : "bg-amber-500"
     }"></span>${isApi ? "API terhubung" : "Mode demo"}`;
@@ -234,17 +234,17 @@
     }[toastType];
 
     const element = document.createElement("div");
-    element.className = `animate-toast-in flex items-start gap-3 rounded-2xl border ${tone.ring} bg-white p-3.5 text-[#2b2b2b] shadow-float`;
+    element.className = `animate-toast-in flex items-start gap-3 rounded-2xl border ${tone.ring} bg-white p-3.5 text-[#1c2a22] shadow-float`;
     element.setAttribute("role", "status");
     element.innerHTML = `
       <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full ${tone.icon}">
         <svg viewBox="0 0 24 24" fill="none" class="h-4 w-4" aria-hidden="true">${toastIcons[toastType]}</svg>
       </span>
       <div class="min-w-0 flex-1 pt-0.5">
-        <p class="toast-title text-xs font-extrabold text-[#2b2b2b]"></p>
-        <p class="toast-message mt-0.5 text-[11.5px] leading-5 text-[#595959]"></p>
+        <p class="toast-title text-xs font-extrabold text-[#1c2a22]"></p>
+        <p class="toast-message mt-0.5 text-[11.5px] leading-5 text-[#4f6656]"></p>
       </div>
-      <button type="button" class="grid h-7 w-7 shrink-0 place-items-center rounded-lg text-[#7f7f7f] transition hover:bg-[#f2f2f2] hover:text-[#2b2b2b]" aria-label="Tutup notifikasi">
+      <button type="button" class="grid h-7 w-7 shrink-0 place-items-center rounded-lg text-[#74857a] transition hover:bg-[#f3f6ef] hover:text-[#1c2a22]" aria-label="Tutup notifikasi">
         <svg viewBox="0 0 24 24" fill="none" class="h-4 w-4" aria-hidden="true">
           <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
         </svg>
@@ -466,8 +466,8 @@
             <path d="m4.5 7.5 7.5 4.2 7.5-4.2M12 21v-9.3" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
           </svg>
         </span>
-        <h3 class="mt-3.5 text-sm font-extrabold text-[#2b2b2b]">${title}</h3>
-        <p class="mt-1 max-w-sm text-xs leading-5 text-[#595959]">${text}</p>
+        <h3 class="mt-3.5 text-sm font-extrabold text-[#1c2a22]">${title}</h3>
+        <p class="mt-1 max-w-sm text-xs leading-5 text-[#4f6656]">${text}</p>
         ${action}
       </div>
     `;
@@ -508,7 +508,7 @@
         <p class="max-w-md text-xs font-semibold leading-5 text-rose-700">${escapeHTML(
           message,
         )}</p>
-        <button type="button" ${retryAttribute} class="inline-flex items-center gap-1.5 rounded-lg border border-[#cccccc] bg-white px-3 py-1.5 text-xs font-bold text-[#2b2b2b] transition hover:bg-[#f2f2f2]">
+        <button type="button" ${retryAttribute} class="inline-flex items-center gap-1.5 rounded-lg border border-[#d5e0d3] bg-white px-3 py-1.5 text-xs font-bold text-[#1c2a22] transition hover:bg-[#f3f6ef]">
           Coba lagi
         </button>
       </div>`,
@@ -521,7 +521,7 @@
       const active = link.dataset.nav === page;
       link.classList.toggle("bg-brand-50", active);
       link.classList.toggle("text-brand-700", active);
-      link.classList.toggle("text-[#595959]", !active);
+      link.classList.toggle("text-[#4f6656]", !active);
       if (active) {
         link.setAttribute("aria-current", "page");
       } else {
@@ -575,7 +575,7 @@
 
     nav.querySelectorAll("a").forEach((link) => {
       link.addEventListener("click", () => {
-        if (window.innerWidth < 768) {
+        if (window.innerWidth < 1024) {
           closeMenu();
         }
       });
@@ -588,7 +588,7 @@
     });
 
     window.addEventListener("resize", () => {
-      if (window.innerWidth >= 768) {
+      if (window.innerWidth >= 1024) {
         closeMenu();
       }
     });

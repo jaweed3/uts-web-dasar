@@ -1,0 +1,19 @@
+info:
+  name: Health
+  type: http
+  seq: 4
+
+http:
+  method: GET
+  url: "{{baseUrl}}/health"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("health check publik", function() {
+          expect([200, 503]).to.include(res.status);
+        });
+
+settings:
+  encodeUrl: true

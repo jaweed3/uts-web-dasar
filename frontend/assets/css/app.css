@@ -1,17 +1,42 @@
 :root {
-  --charcoal: #595959;
-  --grey: #7f7f7f;
-  --silver: #a5a5a5;
-  --silver-2: #cccccc;
-  --white-smoke: #f2f2f2;
+  /* Tiga warna dasar SiKandang: hijau (brand), kuning keemasan (accent), cokelat tanah (earth). */
+  --brand-50: #f0fdf4;
+  --brand-100: #dcfce7;
+  --brand-200: #bbf7d0;
+  --brand-300: #86efac;
+  --brand-400: #4ade80;
+  --brand-500: #22c55e;
+  --brand-600: #16a34a;
+  --brand-700: #15803d;
+  --brand-800: #166534;
+  --brand-900: #14532d;
+
+  --accent-100: #fef3c7;
+  --accent-200: #fde68a;
+  --accent-300: #fcd34d;
+  --accent-400: #fbbf24;
+  --accent-500: #f59e0b;
+  --accent-600: #d97706;
+
+  --earth-100: #f3e9dd;
+  --earth-500: #a26f43;
+  --earth-600: #855633;
+  --earth-800: #553726;
+
+  /* Alias lama dipertahankan supaya var(--...) yang sudah dipakai tetap jalan. */
+  --charcoal: var(--brand-700);
+  --grey: #74857a;
+  --silver: #9fb2a3;
+  --silver-2: #d5e0d3;
+  --white-smoke: #f3f6ef;
 
   --white: #ffffff;
-  --mint-cream: var(--white-smoke); /* bg utama */
-  --alice-blue: var(--white-smoke); /* bg sekunder */
-  --periwinkle: var(--silver-2); /* selection / aksen lembut */
-  --medium-slate-blue: var(--charcoal); /* aksi utama */
-  --ink: #2b2b2b; /* teks kuat */
-  --ink-soft: var(--charcoal); /* teks sekunder */
+  --mint-cream: #f8f5ee; /* bg utama: krem hangat */
+  --alice-blue: #f3f6ef; /* bg sekunder: hijau sangat muda */
+  --periwinkle: var(--brand-200); /* selection / aksen lembut */
+  --medium-slate-blue: var(--brand-700); /* aksi utama */
+  --ink: #1c2a22; /* teks kuat: hijau sangat gelap */
+  --ink-soft: #4f6656; /* teks sekunder */
   --paper: var(--white);
 }
 
@@ -24,12 +49,21 @@ body {
   background-color: var(--mint-cream);
   background-image:
     radial-gradient(
-      circle at 12% 8%,
-      rgba(165, 165, 165, 0.18),
-      transparent 32%
+      circle at 10% 4%,
+      rgba(251, 191, 36, 0.16),
+      transparent 30%
     ),
-    radial-gradient(circle at 88% 4%, rgba(89, 89, 89, 0.1), transparent 30%),
-    linear-gradient(180deg, #f2f2f2 0%, #ffffff 55%, #f2f2f2 100%);
+    radial-gradient(
+      circle at 90% 2%,
+      rgba(22, 163, 74, 0.14),
+      transparent 34%
+    ),
+    radial-gradient(
+      circle at 50% 100%,
+      rgba(133, 86, 51, 0.08),
+      transparent 40%
+    ),
+    linear-gradient(180deg, #fbf8f0 0%, #ffffff 52%, #f4f7f1 100%);
   background-attachment: fixed;
 }
 
@@ -56,16 +90,21 @@ body.modal-open {
 .hero-pattern {
   background-image:
     radial-gradient(
-      circle at 18% 12%,
-      rgba(255, 255, 255, 0.22),
-      transparent 28%
+      circle at 16% 12%,
+      rgba(251, 191, 36, 0.36),
+      transparent 30%
     ),
     radial-gradient(
-      circle at 82% 78%,
-      rgba(204, 204, 204, 0.35),
-      transparent 34%
+      circle at 84% 80%,
+      rgba(187, 247, 208, 0.22),
+      transparent 36%
     ),
-    linear-gradient(145deg, #595959 0%, #3f3f3f 52%, #2b2b2b 100%);
+    radial-gradient(
+      circle at 50% 45%,
+      rgba(255, 255, 255, 0.08),
+      transparent 55%
+    ),
+    linear-gradient(145deg, #166534 0%, #15803d 46%, #0f3d24 100%);
 }
 
 .hero-pattern::before {
@@ -75,7 +114,7 @@ body.modal-open {
   height: 23rem;
   right: -9rem;
   top: -10rem;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 9999px;
 }
 
@@ -86,7 +125,7 @@ body.modal-open {
   height: 30rem;
   left: -15rem;
   bottom: -25rem;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(253, 230, 138, 0.22);
   border-radius: 9999px;
 }
 
@@ -96,6 +135,43 @@ body.modal-open {
     transparent 1px
   );
   background-size: 18px 18px;
+}
+
+.auth-visual {
+  background-image:
+    radial-gradient(
+      circle at 12% 10%,
+      rgba(251, 191, 36, 0.34),
+      transparent 28%
+    ),
+    radial-gradient(
+      circle at 88% 88%,
+      rgba(187, 247, 208, 0.2),
+      transparent 34%
+    ),
+    linear-gradient(150deg, #14532d 0%, #15803d 48%, #0f3d24 100%);
+}
+
+.auth-visual::before {
+  content: "";
+  position: absolute;
+  width: 24rem;
+  height: 24rem;
+  right: -9rem;
+  top: -10rem;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 9999px;
+}
+
+.auth-visual::after {
+  content: "";
+  position: absolute;
+  width: 22rem;
+  height: 22rem;
+  left: -11rem;
+  bottom: -12rem;
+  border: 1px solid rgba(253, 230, 138, 0.26);
+  border-radius: 9999px;
 }
 
 dialog.modal {
@@ -114,7 +190,7 @@ dialog.modal {
 }
 
 dialog.modal::backdrop {
-  background: rgba(43, 43, 43, 0.55);
+  background: rgba(18, 38, 27, 0.58);
   backdrop-filter: blur(4px);
 }
 
@@ -140,7 +216,7 @@ dialog.modal[open] {
 .skeleton {
   display: block;
   border-radius: 0.5rem;
-  background: linear-gradient(90deg, #f2f2f2 25%, #ffffff 37%, #f2f2f2 63%);
+  background: linear-gradient(90deg, #eef3ec 25%, #ffffff 37%, #eef3ec 63%);
   background-size: 400% 100%;
   animation: shimmer 1.4s ease infinite;
 }
@@ -149,24 +225,24 @@ dialog.modal[open] {
   background:
     linear-gradient(
       180deg,
-      rgba(255, 255, 255, 0.92),
-      rgba(255, 255, 255, 0.78)
+      rgba(255, 255, 255, 0.94),
+      rgba(255, 255, 255, 0.82)
     ),
     var(--paper);
-  border: 1px solid rgba(89, 89, 89, 0.16);
+  border: 1px solid rgba(21, 128, 61, 0.14);
   box-shadow:
     0 1px 0 rgba(255, 255, 255, 0.7) inset,
-    0 18px 40px -32px rgba(43, 43, 43, 0.3);
+    0 18px 40px -32px rgba(28, 42, 34, 0.3);
 }
 
 .panel-flat {
-  background: rgba(255, 255, 255, 0.86);
-  border: 1px solid rgba(89, 89, 89, 0.16);
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(21, 128, 61, 0.14);
 }
 
 .field {
   background-color: #ffffff;
-  border: 1px solid rgba(89, 89, 89, 0.25);
+  border: 1px solid rgba(28, 42, 34, 0.18);
 }
 
 .field::placeholder {
@@ -174,25 +250,25 @@ dialog.modal[open] {
 }
 
 .field:focus {
-  border-color: var(--charcoal);
-  box-shadow: 0 0 0 4px rgba(89, 89, 89, 0.14);
+  border-color: var(--brand-700);
+  box-shadow: 0 0 0 4px rgba(21, 128, 61, 0.14);
   outline: none;
 }
 
 .btn-primary {
-  background: linear-gradient(180deg, #595959 0%, #3f3f3f 100%);
+  background: linear-gradient(180deg, #16a34a 0%, #15803d 100%);
   box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.2) inset,
-    0 14px 28px -18px rgba(43, 43, 43, 0.55);
+    0 1px 0 rgba(255, 255, 255, 0.22) inset,
+    0 14px 28px -18px rgba(20, 83, 45, 0.6);
 }
 
 .btn-primary:hover {
-  background: linear-gradient(180deg, #4a4a4a 0%, #2b2b2b 100%);
+  background: linear-gradient(180deg, #15803d 0%, #166534 100%);
 }
 
 .btn-quiet {
-  background: rgba(255, 255, 255, 0.9);
-  border: 1px solid rgba(89, 89, 89, 0.25);
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(28, 42, 34, 0.18);
 }
 
 .btn-quiet:hover {
@@ -255,7 +331,7 @@ dialog.modal[open] {
     border: 1px solid var(--silver-2);
     border-radius: 0.9rem;
     background: #ffffff;
-    box-shadow: 0 1px 2px rgba(43, 43, 43, 0.03);
+    box-shadow: 0 1px 2px rgba(28, 42, 34, 0.03);
   }
 
   .table-stack tbody tr:not(.state-row) td {
@@ -349,7 +425,7 @@ dialog.modal[open] {
 
   body {
     background: #ffffff !important;
-    color: #2b2b2b !important;
+    color: #1c2a22 !important;
   }
 
   .no-print,

@@ -17,14 +17,15 @@ dan alasan keputusannya ada di `db/mongodb/README.md`.
 backend/
 ├── public/index.php           entry point + routing
 ├── public/router.php          router untuk php -S
-├── src/bootstrap.php          header HTTP lalu muat kode aplikasi
+├── src/bootstrap.php          header HTTP (CORS + credentials) lalu muat kode + mulai sesi
 ├── src/load.php               daftar tunggal pemuatan config, core, repository, controller
 ├── src/config/config.php      baca file .env
+├── src/core/Auth.php          helper sesi PHP: start, login, user, check, logout
 ├── src/core/Mongo.php         koneksi + counter ID (nextId, syncCounter)
 ├── src/core/PakanLookup.php   tahap $lookup nama_pakan untuk dua repository
 ├── src/core/exception/        StokTidakCukupException, UsernameSudahDipakaiException
 ├── src/core/                  Response, Validator
-├── src/controller/            Pakan, CatatanHarian, RiwayatStok
+├── src/controller/            Auth, Pakan, CatatanHarian, RiwayatStok, Cuaca
 ├── src/repository/            seluruh akses koleksi MongoDB
 └── db/mongodb/                setup.php, schema.php, seed.php, cli.php,
                                test-users.php, verify.js, README desain
@@ -43,6 +44,10 @@ PORT=8000
 Dibaca oleh `src/config/config.php` lewat `config()`. Environment asli
 dari server menang atas isi `.env`, jadi deploy tidak wajib membawa file
 `.env`. `.env` masuk `.gitignore`; yang di-commit hanya `.env.example`.
+
+Autentikasi tidak menambah variabel env baru. Sesi memakai PHP session
+bawaan; kalau `session.save_path` tidak bisa ditulis, `Auth::start()`
+memakai fallback `sys_get_temp_dir()/sikandang-sessions`.
 
 ## Setup Database
 
@@ -67,24 +72,58 @@ Perintah `just` yang tersedia: `just db-setup`, `just db-test-users`,
 
 ## Menjalankan Server
 
+Backend saja:
+
 ```bash
 php -S 0.0.0.0:8000 -t backend/public backend/public/router.php
 ```
 
 Base URL: `http://localhost:8000/sikandang/api`
 
+Frontend + API dari satu origin (disarankan, cookie sesi langsung terkirim
+tanpa perlu CORS):
+
+```bash
+php -S 127.0.0.1:8080 -t frontend deploy/router.php
+# buka http://127.0.0.1:8080/
+```
+
+Kalau frontend dibuka dari origin lain (misal Live Server di port berbeda),
+`src/bootstrap.php` memantulkan `Origin` pemanggil ke
+`Access-Control-Allow-Origin` dan mengirim
+`Access-Control-Allow-Credentials: true`, sedangkan `api.js` memakai
+`credentials: "include"`. Cookie sesi memakai `SameSite=Lax` di HTTP; di
+HTTPS (termasuk di belakang proxy dengan `X-Forwarded-Proto: https`) menjadi
+`SameSite=None; Secure`.
+
 ## Daftar Endpoint
+
+Endpoint publik (tanpa sesi):
 
 | Method | Endpoint | Deskripsi | Status |
 | --- | --- | --- | --- |
-| GET | `/pakan` | semua data pakan | 200 |
-| POST | `/pakan` | tambah pakan baru | 201, 400, 422 |
-| GET | `/pakan/{id}` | detail pakan | 200, 404 |
-| PUT | `/pakan/{id}` | ubah nama / tambah stok | 200, 400, 404 |
-| DELETE | `/pakan/{id}` | hapus pakan | 200, 404, 422 |
-| GET | `/catatan-harian` | semua catatan | 200 |
-| POST | `/catatan-harian` | simpan catatan | 201, 400, 404, 422 |
-| GET | `/riwayat-stok` | riwayat mutasi stok | 200 |
+| GET | `/health` | cek koneksi MongoDB | 200, 503 |
+| POST | `/login` | login, set cookie sesi | 200, 400, 401 |
+| POST | `/logout` | hapus sesi + cookie | 200 |
+| GET | `/me` | data user yang sedang login | 200, 401 |
+
+Endpoint data (wajib login; tanpa sesi valid dibalas `401`):
+
+| Method | Endpoint | Deskripsi | Status |
+| --- | --- | --- | --- |
+| GET | `/pakan` | semua data pakan | 200, 401 |
+| POST | `/pakan` | tambah pakan baru | 201, 400, 401, 422 |
+| GET | `/pakan/{id}` | detail pakan | 200, 401, 404 |
+| PUT | `/pakan/{id}` | ubah nama / tambah stok | 200, 400, 401, 404, 422 |
+| DELETE | `/pakan/{id}` | hapus pakan | 200, 401, 404, 422 |
+| GET | `/catatan-harian` | semua catatan | 200, 401 |
+| POST | `/catatan-harian` | simpan catatan | 201, 400, 401, 404, 422 |
+| PUT | `/catatan-harian/{id}` | ubah catatan | 200, 400, 401, 404, 422 |
+| DELETE | `/catatan-harian/{id}` | hapus catatan | 200, 401, 404, 422 |
+| GET | `/riwayat-stok` | riwayat mutasi stok | 200, 401 |
+| GET | `/cuaca` | cuaca terkini (Open-Meteo) | 200, 401, 502 |
+
+Detail autentikasi ada di bagian [Autentikasi dan Sesi](#autentikasi-dan-sesi).
 
 Body `PUT /pakan/{id}`:
 
@@ -100,6 +139,44 @@ Body `POST /catatan-harian`:
 {"kandang":"A1","id_pakan":1,"jumlah_pakan_kg":5,"jumlah_telur":120,"berat_telur_kg":7.2,"tanggal":"2026-10-27"}
 ```
 
+## Autentikasi dan Sesi
+
+Alur login memakai PHP session dan cookie `sikandang_session`:
+
+1. `POST /login` dengan body `{"username":"admin","password":"..."}`.
+   `AuthController` memvalidasi input lalu memanggil
+   `UserRepository::verifyPassword()`. Password salah atau username tidak ada
+   sama-sama dibalas `401` dengan pesan yang sama. Password tidak pernah
+   dikembalikan di respons.
+2. Saat sukses, `Auth::login()` menjalankan `session_regenerate_id(true)` lalu
+   menyimpan `id_user`, `username`, `nama`, dan `role` di `$_SESSION`.
+3. Cookie sesi memakai `HttpOnly`, `path=/`, `SameSite=Lax` di HTTP lokal dan
+   `SameSite=None; Secure` di HTTPS (termasuk `X-Forwarded-Proto: https`).
+4. `GET /me` mengembalikan user dari sesi (`200`) atau `401` kalau belum login.
+   Frontend memakai endpoint ini untuk mendeteksi apakah backend hidup dan
+   apakah user sudah login.
+5. `public/index.php` menjaga semua rute data: kalau `Auth::check()` bernilai
+   `false`, request dibalas `401 {"success":false,"message":"Silakan login terlebih dahulu"}`.
+6. `POST /logout` mengosongkan `$_SESSION`, menghapus cookie sesi, dan
+   memanggil `session_destroy()`.
+
+Contoh uji manual dengan `curl` (cookie disimpan di `cookie.txt`):
+
+```bash
+curl -i -c cookie.txt -H "Content-Type: application/json" \
+  -d '{"username":"admin","password":"PASSWORD_ANDA"}' \
+  http://localhost:8000/sikandang/api/login
+curl -i -b cookie.txt http://localhost:8000/sikandang/api/me
+curl -i -b cookie.txt http://localhost:8000/sikandang/api/pakan
+curl -i -b cookie.txt -c cookie.txt -X POST http://localhost:8000/sikandang/api/logout
+curl -i -b cookie.txt http://localhost:8000/sikandang/api/pakan   # 401 setelah logout
+```
+
+Catatan: `Access-Control-Allow-Origin` memantulkan `Origin` pemanggil dan
+`Access-Control-Allow-Credentials: true` dikirim agar cookie sesi ikut
+terkirim saat frontend dan API berbeda origin. Untuk produksi, sajikan
+frontend dan API dari origin yang sama (`deploy/router.php`).
+
 ## Status Code
 
 | Code | Arti |
@@ -108,9 +185,11 @@ Body `POST /catatan-harian`:
 | 201 | data berhasil dibuat |
 | 204 | preflight OPTIONS |
 | 400 | validasi gagal |
+| 401 | belum login, atau username/password salah |
 | 404 | data atau endpoint tidak ditemukan |
 | 422 | stok kurang, atau pakan masih dipakai catatan |
 | 500 | error server atau database |
+| 503 | health check gagal (MongoDB tidak dapat dijangkau) |
 
 ## Logika Database
 
@@ -129,7 +208,9 @@ dan stok awal sekarang ikut tercatat di riwayat.
 
 ## Hasil Pengujian Endpoint
 
-Diuji dengan `curl` pada `http://localhost:8000/sikandang/api`.
+Pengujian `curl` awal pada `http://localhost:8000/sikandang/api` (dilakukan
+sebelum guard sesi ditambahkan; setelah login/logout aktif, endpoint data
+memerlukan cookie sesi dari `POST /login` dan tanpa itu dibalas `401`):
 
 | No | Method | Endpoint | Skenario | Status |
 | --- | --- | --- | --- | --- |
@@ -148,6 +229,24 @@ Diuji dengan `curl` pada `http://localhost:8000/sikandang/api`.
 | 13 | POST | `/catatan-harian` | stok kurang | 422 |
 | 14 | GET | `/ngawur` | endpoint salah | 404 |
 
+### Pengujian alur login/logout
+
+- Backend PHP belum diuji ulang dengan `curl` setelah perubahan sesi karena
+  mesin pengembangan tidak memiliki PHP; lakukan uji manual dengan contoh
+  `curl` di bagian [Autentikasi dan Sesi](#autentikasi-dan-sesi) sebelum deploy.
+- Frontend diuji otomatis dengan Chrome headless (30 skenario lulus) pada dua
+  mode:
+  - **Mode demo** (API 404 → fallback `localStorage`): guard redirect ke
+    `login.html?next=...`, validasi field, login demo, chip user di navigasi,
+    data beranda/pakan/catatan/riwayat tampil, logout menghapus sesi demo,
+    login mengembalikan ke halaman `next`, menu mobile berisi area auth.
+  - **Mode API** (mock backend dengan cookie sesi): deteksi `/me`, panel demo
+    tersembunyi, pesan error kredensial salah, login menyimpan cookie
+    `sikandang_session` (`HttpOnly`, `SameSite=Lax`), chip user dari `/me`,
+    sesi bertahan setelah reload, logout menghapus cookie, sesi kedaluwarsa
+    mengarahkan ke `login.html?next=...`.
+  - Tidak ada error JavaScript di console pada kedua mode.
+
 ## Deploy
 
 Yang perlu disiapkan sebelum deploy, di luar kode:
@@ -157,7 +256,10 @@ Yang perlu disiapkan sebelum deploy, di luar kode:
 2. Environment variable di server: `MONGO_URI` dan `MONGO_DB`.
 3. Server PHP dengan ekstensi `mongodb` dan `composer install` saat build.
 4. Jalankan `php db/mongodb/setup.php` sekali terhadap database tujuan.
-5. Arahkan `API_BASE_URL` di `frontend/assets/js/config.js` ke URL API.
+5. Arahkan `API_BASE_URL` di `frontend/assets/js/config.js` ke URL API, atau
+   pakai `deploy/router.php` supaya frontend dan API satu origin.
+6. Health check publik: `GET /sikandang/api/health` (`200` kalau MongoDB
+   terjangkau, `503` kalau tidak).
 
 Untuk deploy di server sendiri (pc-putih) lihat `deploy/README.md`.
 

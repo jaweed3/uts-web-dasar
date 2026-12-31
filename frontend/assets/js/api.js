@@ -11,6 +11,7 @@
   const REQUEST_TIMEOUT_MS = Number(config.REQUEST_TIMEOUT_MS) || 6000;
   const DETECT_TIMEOUT_MS = Number(config.DETECT_TIMEOUT_MS) || 1600;
   const STORAGE_KEY = "sikandang.frontend.demo.v1";
+  const DEMO_SESSION_KEY = "sikandang.frontend.demo.session.v1";
   const DEMO_DELAY_MS = 180;
 
   let mode = PREFERRED_MODE === "demo" ? "demo" : null;
@@ -487,7 +488,7 @@
           options.body === undefined ? undefined : JSON.stringify(options.body),
         signal: controller.signal,
         mode: "cors",
-        credentials: "omit",
+        credentials: "include",
         cache: "no-store",
       });
     } catch (error) {
@@ -524,6 +525,17 @@
     }
 
     if (!response.ok || (payload && payload.success === false)) {
+      if (
+        response.status === 401 &&
+        path !== "/login" &&
+        path !== "/logout" &&
+        path !== "/me"
+      ) {
+        try {
+          window.dispatchEvent(new CustomEvent("sikandang:unauthorized"));
+        } catch (error) {}
+      }
+
       throw new DataError(
         (payload && payload.message) ||
           `Permintaan gagal (HTTP ${response.status}).`,
@@ -553,13 +565,19 @@
       }
 
       try {
-        await apiRequest("/pakan", { timeout: DETECT_TIMEOUT_MS });
+        // /me publik: 200 (sudah login) atau 401 (belum login) sama-sama
+        // menandakan backend API hidup. Status lain dianggap tidak tersedia.
+        await apiRequest("/me", { timeout: DETECT_TIMEOUT_MS });
         mode = "api";
       } catch (error) {
-        mode = "demo";
-        fallbackToDemo = true;
-        lastConnectionError = error;
-        getStore();
+        if (error instanceof DataError && error.status === 401) {
+          mode = "api";
+        } else {
+          mode = "demo";
+          fallbackToDemo = true;
+          lastConnectionError = error;
+          getStore();
+        }
       }
 
       return getInfo();
@@ -579,6 +597,149 @@
         deleteCatatan: true,
       },
     };
+  }
+
+  function normalizeUser(item) {
+    if (!item || typeof item !== "object") {
+      return null;
+    }
+
+    const username = String(item.username == null ? "" : item.username).trim();
+
+    if (!username) {
+      return null;
+    }
+
+    return {
+      id_user: toNumber(item.id_user),
+      username,
+      nama: String(item.nama == null ? "" : item.nama).trim() || username,
+      role: String(item.role == null ? "" : item.role).trim() || "petugas",
+    };
+  }
+
+  function getDemoUser() {
+    try {
+      const raw = window.localStorage.getItem(DEMO_SESSION_KEY);
+
+      if (!raw) {
+        return null;
+      }
+
+      return normalizeUser(JSON.parse(raw));
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function setDemoUser(user) {
+    try {
+      window.localStorage.setItem(DEMO_SESSION_KEY, JSON.stringify(user));
+    } catch (error) {}
+  }
+
+  function clearDemoUser() {
+    try {
+      window.localStorage.removeItem(DEMO_SESSION_KEY);
+    } catch (error) {}
+  }
+
+  async function me() {
+    await init();
+
+    if (mode === "api") {
+      try {
+        const payload = await apiRequest("/me");
+        return normalizeUser(payload && payload.data);
+      } catch (error) {
+        if (error instanceof DataError && error.status === 401) {
+          return null;
+        }
+        throw error;
+      }
+    }
+
+    await pause(DEMO_DELAY_MS);
+    return getDemoUser();
+  }
+
+  async function login(username, password) {
+    await init();
+
+    const nama = String(username == null ? "" : username).trim();
+    const rahasia = String(password == null ? "" : password);
+    const errors = {};
+
+    if (!nama) {
+      errors.username = "Username wajib diisi.";
+    }
+    if (!rahasia) {
+      errors.password = "Password wajib diisi.";
+    }
+
+    if (Object.keys(errors).length) {
+      throw new DataError("Username dan password wajib diisi.", 422, errors);
+    }
+
+    if (mode === "api") {
+      const payload = await apiRequest("/login", {
+        method: "POST",
+        body: { username: nama, password: rahasia },
+      });
+      return normalizeUser(payload && payload.data);
+    }
+
+    await pause(DEMO_DELAY_MS);
+
+    const demoErrors = {};
+
+    if (nama.length < 3) {
+      demoErrors.username = "Username minimal 3 karakter.";
+    }
+    if (rahasia.length < 4) {
+      demoErrors.password = "Password minimal 4 karakter.";
+    }
+
+    if (Object.keys(demoErrors).length) {
+      throw new DataError(
+        "Username minimal 3 karakter dan password minimal 4 karakter.",
+        422,
+        demoErrors,
+      );
+    }
+
+    const usernameDemo = nama.toLowerCase();
+    const user = {
+      id_user: usernameDemo === "admin" ? 1 : 2,
+      username: usernameDemo,
+      nama:
+        usernameDemo === "admin"
+          ? "Administrator (Demo)"
+          : nama.charAt(0).toUpperCase() + nama.slice(1),
+      role: usernameDemo === "admin" ? "admin" : "petugas",
+    };
+
+    setDemoUser(user);
+    return user;
+  }
+
+  async function logout() {
+    await init();
+
+    if (mode === "api") {
+      try {
+        await apiRequest("/logout", { method: "POST" });
+      } catch (error) {
+        if (!(error instanceof DataError && error.status === 401)) {
+          throw error;
+        }
+      }
+    } else {
+      await pause(DEMO_DELAY_MS);
+    }
+
+    clearDemoUser();
+    return true;
   }
 
   async function getPakan() {
@@ -1102,6 +1263,9 @@
   window.SiKandangAPI = {
     init,
     getInfo,
+    me,
+    login,
+    logout,
     getPakan,
     addPakan,
     updatePakan,

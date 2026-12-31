@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="id" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#15803d" />
+    <meta
+      name="description"
+      content="Masuk ke SiKandang untuk mencatat pakan dan panen telur peternakan ayam."
+    />
+    <title>SiKandang — Masuk</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&family=Goudy+Bookletter+1911&display=swap"
+      rel="stylesheet"
+    />
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="assets/js/tailwind-config.js"></script>
+    <link rel="stylesheet" href="assets/css/app.css" />
+
+    <script defer src="assets/js/config.js"></script>
+    <script defer src="assets/js/api.js"></script>
+    <script defer src="assets/js/auth.js"></script>
+    <script defer src="assets/js/ui.js"></script>
+    <script defer src="assets/js/login.js"></script>
+  </head>
+
+  <body
+    data-page="login"
+    class="flex min-h-screen flex-col bg-[var(--mint-cream)] font-sans text-[#1c2a22] antialiased"
+  >
+    <a
+      href="#login-form"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-xl focus:bg-brand-700 focus:px-4 focus:py-2.5 focus:text-sm focus:font-bold focus:text-white"
+    >
+      Lompat ke formulir masuk
+    </a>
+
+    <header class="relative z-10">
+      <div
+        class="mx-auto flex h-[72px] w-full max-w-[1120px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8"
+      >
+        <a
+          href="index.html"
+          class="flex shrink-0 items-center gap-2.5"
+          aria-label="SiKandang — beranda"
+        >
+          <span
+            class="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-brand-600 to-brand-800 text-white shadow-lg shadow-brand-700/25"
+          >
+            <svg
+              viewBox="0 0 32 32"
+              fill="none"
+              class="h-6 w-6"
+              aria-hidden="true"
+            >
+              <path
+                d="M16 4.8c5 0 9.2 7.1 9.2 12.6a9.2 9.2 0 1 1-18.4 0C6.8 11.9 11 4.8 16 4.8Z"
+                fill="white"
+              />
+              <path
+                d="M11.6 20.4c1.9 2.1 4.2 3.1 7.4 3.1"
+                stroke="#15803d"
+                stroke-width="1.8"
+                stroke-linecap="round"
+              />
+              <path
+                d="M16 4.8c1.3 0 2.5.5 3.6 1.4"
+                stroke="#86efac"
+                stroke-width="1.5"
+                stroke-linecap="round"
+              />
+            </svg>
+          </span>
+          <span
+            class="font-display text-lg font-extrabold tracking-[-0.01em] text-[#1c2a22]"
+            >SiKandang</span
+          >
+        </a>
+
+        <a
+          href="index.html"
+          class="inline-flex items-center gap-1.5 rounded-xl border border-brand-200 bg-white/80 px-3.5 py-2 text-xs font-bold text-brand-800 shadow-sm transition hover:-translate-y-0.5 hover:bg-brand-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            class="h-3.5 w-3.5"
+            aria-hidden="true"
+          >
+            <path
+              d="M19 12H5m6-6-6 6 6 6"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          Kembali ke beranda
+        </a>
+      </div>
+    </header>
+
+    <main class="flex flex-1 items-center px-4 pb-10 pt-3 sm:px-6 sm:pt-5 lg:px-8">
+      <div
+        class="mx-auto grid w-full max-w-[1060px] overflow-hidden rounded-[2rem] border border-[#d5e0d3] bg-white shadow-[0_30px_80px_-45px_rgba(20,60,38,0.45)] lg:grid-cols-[1.04fr_0.96fr]"
+      >
+        <!-- Panel visual: tiga warna dasar (hijau, kuning keemasan, cokelat) -->
+        <section
+          class="auth-visual relative flex flex-col justify-between overflow-hidden p-8 text-white sm:p-10 lg:p-12"
+        >
+          <div
+            class="dot-grid absolute inset-0 opacity-[0.14]"
+            aria-hidden="true"
+          ></div>
+
+          <div class="relative z-10">
+            <span
+              class="inline-flex items-center gap-2 rounded-full border border-accent-300/40 bg-accent-400/20 px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.13em] text-accent-200 backdrop-blur"
+            >
+              <span class="h-1.5 w-1.5 rounded-full bg-accent-300"></span>
+              Aplikasi Peternakan Ayam
+            </span>
+
+            <h1
+              class="mt-6 max-w-md font-display text-3xl font-extrabold leading-[1.1] tracking-[-0.015em] sm:text-4xl lg:text-[2.65rem]"
+            >
+              Kelola pakan &amp; panen telur dalam satu tempat.
+            </h1>
+
+            <p class="mt-4 max-w-md text-sm leading-7 text-white/85">
+              SiKandang membantu peternakan skala kecil mencatat stok pakan,
+              pemberian harian, dan hasil panen telur dengan rapi dan
+              terpantau.
+            </p>
+          </div>
+
+          <ul class="relative z-10 mt-9 space-y-4 text-sm">
+            <li class="flex items-start gap-3.5">
+              <span
+                class="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-accent-400 text-[#1c2a22] shadow-lg shadow-black/10"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  class="h-4 w-4"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="m5 12 4 4L19 6"
+                    stroke="currentColor"
+                    stroke-width="2.4"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </span>
+              <span>
+                <span class="block font-bold text-white"
+                  >Stok pakan selalu terpantau</span
+                >
+                <span class="mt-0.5 block text-xs leading-5 text-white/75"
+                  >Validasi otomatis sebelum pakan diberikan ke kandang.</span
+                >
+              </span>
+            </li>
+
+            <li class="flex items-start gap-3.5">
+              <span
+                class="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-white text-brand-700 shadow-lg shadow-black/10"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  class="h-4 w-4"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M12 3c3.3 0 6.4 5.2 6.4 9.2A6.4 6.4 0 1 1 5.6 12.2C5.6 8.2 8.7 3 12 3Z"
+                    stroke="currentColor"
+                    stroke-width="1.9"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </span>
+              <span>
+                <span class="block font-bold text-white"
+                  >Panen telur tercatat rapi</span
+                >
+                <span class="mt-0.5 block text-xs leading-5 text-white/75"
+                  >Jumlah butir dan berat telur tersimpan per kandang.</span
+                >
+              </span>
+            </li>
+
+            <li class="flex items-start gap-3.5">
+              <span
+                class="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-earth-300 text-earth-900 shadow-lg shadow-black/10"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  class="h-4 w-4"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M4 19h16M6 19V9m6 10V5m6 14v-7"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </span>
+              <span>
+                <span class="block font-bold text-white"
+                  >Riwayat mutasi stok otomatis</span
+                >
+                <span class="mt-0.5 block text-xs leading-5 text-white/75"
+                  >Setiap penambahan dan pemakaian pakan terekam.</span
+                >
+              </span>
+            </li>
+          </ul>
+
+          <div class="relative z-10 mt-9 flex flex-wrap gap-2.5 text-[11px]">
+            <span
+              class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 font-semibold text-white/90 backdrop-blur"
+            >
+              <span class="h-1.5 w-1.5 rounded-full bg-brand-300"></span>
+              Pakan &amp; stok
+            </span>
+            <span
+              class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 font-semibold text-white/90 backdrop-blur"
+            >
+              <span class="h-1.5 w-1.5 rounded-full bg-accent-300"></span>
+              Panen telur
+            </span>
+            <span
+              class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 font-semibold text-white/90 backdrop-blur"
+            >
+              <span class="h-1.5 w-1.5 rounded-full bg-earth-300"></span>
+              Riwayat stok
+            </span>
+          </div>
+        </section>
+
+        <!-- Panel formulir login -->
+        <section class="flex flex-col justify-center p-6 sm:p-10 lg:p-12">
+          <div class="flex items-center justify-between gap-3">
+            <span
+              class="text-[10px] font-extrabold uppercase tracking-[0.14em] text-brand-700"
+              >Selamat datang</span
+            >
+            <span
+              id="login-mode"
+              class="inline-flex items-center gap-1.5 rounded-full border border-accent-300 bg-accent-50 px-3 py-1 text-[10px] font-bold text-accent-800 shadow-sm"
+            >
+              <span class="h-1.5 w-1.5 rounded-full bg-accent-500"></span>
+              Menghubungkan...
+            </span>
+          </div>
+
+          <h2
+            class="mt-3 font-display text-3xl font-extrabold tracking-[-0.015em] text-[#1c2a22] sm:text-4xl"
+          >
+            Masuk ke akun
+          </h2>
+          <p class="mt-2 text-sm leading-6 text-[#4f6656]">
+            Gunakan akun yang terdaftar untuk melanjutkan pencatatan pakan dan
+            panen telur.
+          </p>
+
+          <form id="login-form" class="mt-7 space-y-4" novalidate>
+            <div
+              id="login-alert"
+              data-form-alert
+              role="alert"
+              hidden
+              class="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-xs font-semibold leading-5 text-rose-700"
+            ></div>
+
+            <div>
+              <label
+                for="login-username"
+                class="block text-xs font-bold text-[#1c2a22]"
+                >Username</label
+              >
+              <div class="relative mt-1.5">
+                <span
+                  class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#74857a]"
+                  aria-hidden="true"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" class="h-4 w-4">
+                    <path
+                      d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm-7 8a7 7 0 0 1 14 0"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </span>
+                <input
+                  id="login-username"
+                  name="username"
+                  type="text"
+                  autocomplete="username"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  maxlength="50"
+                  placeholder="Masukkan username"
+                  class="field w-full rounded-xl py-3 pl-10 pr-3.5 text-sm text-[#1c2a22] shadow-sm outline-none transition placeholder:text-[#74857a]"
+                />
+              </div>
+              <p
+                data-field-error="username"
+                class="mt-1.5 hidden text-[11px] font-semibold text-rose-600"
+              ></p>
+            </div>
+
+            <div>
+              <label
+                for="login-password"
+                class="block text-xs font-bold text-[#1c2a22]"
+                >Password</label
+              >
+              <div class="relative mt-1.5">
+                <span
+                  class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#74857a]"
+                  aria-hidden="true"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" class="h-4 w-4">
+                    <rect
+                      x="5"
+                      y="10.5"
+                      width="14"
+                      height="9.5"
+                      rx="2"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                    />
+                    <path
+                      d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                </span>
+                <input
+                  id="login-password"
+                  name="password"
+                  type="password"
+                  autocomplete="current-password"
+                  maxlength="200"
+                  placeholder="Masukkan password"
+                  class="field w-full rounded-xl py-3 pl-10 pr-24 text-sm text-[#1c2a22] shadow-sm outline-none transition placeholder:text-[#74857a]"
+                />
+                <button
+                  id="login-toggle-password"
+                  type="button"
+                  class="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg px-2.5 py-1.5 text-[11px] font-bold text-brand-700 transition hover:bg-brand-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+                  aria-label="Tampilkan password"
+                  aria-pressed="false"
+                >
+                  Lihat
+                </button>
+              </div>
+              <p
+                data-field-error="password"
+                class="mt-1.5 hidden text-[11px] font-semibold text-rose-600"
+              ></p>
+            </div>
+
+            <button
+              id="login-submit"
+              type="submit"
+              class="btn-primary group inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-extrabold text-white transition hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-70"
+            >
+              <span>Masuk</span>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                class="h-4 w-4 transition group-hover:translate-x-0.5"
+                aria-hidden="true"
+              >
+                <path
+                  d="M5 12h14m-5-5 5 5-5 5"
+                  stroke="currentColor"
+                  stroke-width="2.1"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </button>
+          </form>
+
+          <div
+            id="login-demo"
+            hidden
+            class="mt-5 rounded-2xl border border-accent-200 bg-accent-50 p-4 text-xs leading-5 text-accent-900"
+          >
+            <p class="font-extrabold text-accent-800">Mode demo aktif</p>
+            <p class="mt-1">
+              Backend belum terdeteksi, jadi data disimpan di browser. Masukkan
+              username (min. 3 karakter) dan password (min. 4 karakter) apa saja
+              untuk mencoba aplikasi.
+            </p>
+            <button
+              id="login-demo-fill"
+              type="button"
+              class="mt-2.5 inline-flex items-center gap-1.5 rounded-lg border border-accent-300 bg-white px-3 py-1.5 text-[11px] font-bold text-accent-800 transition hover:bg-accent-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2"
+            >
+              Isi akun demo
+            </button>
+          </div>
+
+          <div
+            class="mt-6 rounded-2xl border border-earth-200 bg-earth-50 px-4 py-3 text-xs leading-5 text-earth-800"
+          >
+            <span class="font-bold">Belum punya akun?</span>
+            Minta admin menambahkan akunmu lewat
+            <code
+              class="rounded bg-white px-1.5 py-0.5 font-mono text-[11px] font-semibold text-earth-900"
+              >UserRepository</code
+            >
+            atau seed
+            <code
+              class="rounded bg-white px-1.5 py-0.5 font-mono text-[11px] font-semibold text-earth-900"
+              >setup.php</code
+            >.
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer
+      class="site-footer mt-8 border-t-4 border-accent-400 bg-[#132a1d] py-6 text-xs text-[#c7d6ca]"
+    >
+      <div
+        class="mx-auto flex w-full max-w-[1120px] flex-col gap-2 px-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8"
+      >
+        <p>SiKandang — UTS Database Systems II &amp; Web Programming Dasar</p>
+        <p class="text-accent-200/90">
+          Awalis (Frontend) · Tamam (Backend) · Jawed (Database)
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

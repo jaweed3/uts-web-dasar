@@ -17,13 +17,39 @@ if (str_starts_with($path, $prefix)) {
 }
 $path = '/' . trim($path, '/');
 
+$authController    = new AuthController();
 $pakanController   = new PakanController();
 $catatanController = new CatatanHarianController();
 $riwayatController = new RiwayatStokController();
 $cuacaController   = new CuacaController();
 
 try {
-    if ($method === 'GET' && $path === '/pakan') {
+    // Rute publik: health check, login, logout, dan cek sesi.
+    if ($method === 'GET' && $path === '/health') {
+        try {
+            $sehat = Mongo::ping();
+        } catch (Throwable $e) {
+            error_log('[HEALTH] ' . $e->getMessage());
+            $sehat = false;
+        }
+
+        if (!$sehat) {
+            Response::error('Database tidak dapat dijangkau', 503);
+            return;
+        }
+
+        Response::success(['status' => 'ok', 'database' => 'ok']);
+    } elseif ($method === 'POST' && $path === '/login') {
+        $authController->login();
+    } elseif ($method === 'POST' && $path === '/logout') {
+        $authController->logout();
+    } elseif ($method === 'GET' && $path === '/me') {
+        $authController->me();
+    } elseif (in_array($path, ['/health', '/login', '/logout', '/me'], true)) {
+        Response::error('Endpoint tidak ditemukan', 404);
+    } elseif (!Auth::check()) {
+        Response::error('Silakan login terlebih dahulu', 401);
+    } elseif ($method === 'GET' && $path === '/pakan') {
         $pakanController->index();
     } elseif ($method === 'POST' && $path === '/pakan') {
         $pakanController->store();

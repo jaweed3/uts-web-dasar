@@ -19,5 +19,8 @@ db-verify:
 serve:
     {{php}} -S 127.0.0.1:{{port}} -t backend/public backend/public/router.php
 
+serve-web:
+    {{php}} -S 127.0.0.1:8080 -t frontend deploy/router.php
+
 api-test:
-    curl -i http://localhost:{{port}}/sikandang/api/pakan
+    curl -i http://localhost:{{port}}/sikandang/api/health

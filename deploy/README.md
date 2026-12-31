@@ -21,11 +21,20 @@ Push ke `master` memicu GitHub Actions workflow `Deploy SiKandang`
 di self-hosted runner `pc-putih-sikandang` (label `sikandang`).
 Workflow menjalankan `deploy/deploy.sh`: pull, composer install,
 setup/seed MongoDB (idempotent), restart service web, health check
-`GET /sikandang/api/pakan`.
+`GET /sikandang/api/health` (rute publik, tetap mengecek koneksi MongoDB).
 
 Runner dipilih dibanding webhook atau pull berkala karena pc-putih
 tidak punya IP publik yang bisa dihubungi GitHub, dan runner
 langsung bereaksi saat push tanpa server tambahan yang harus dijaga.
+
+## Sesi login di balik Cloudflare Tunnel
+
+Cloudflare meneruskan request HTTPS ke PHP lokal lewat HTTP dan mengisi
+header `X-Forwarded-Proto: https`. `Auth::start()` membacanya lalu memakai
+cookie sesi `sikandang_session` dengan `Secure` + `SameSite=None` supaya
+tetap terkirim; di akses HTTP lokal (`127.0.0.1:8080`) cookie memakai
+`SameSite=Lax`. Karena frontend dan API disajikan dari origin yang sama oleh
+`deploy/router.php`, cookie sesi langsung bekerja tanpa CORS.
 
 ## Catatan DNS
 

@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#595959" />
+    <meta name="theme-color" content="#15803d" />
     <meta
       name="description"
       content="SiKandang — aplikasi pencatatan pakan dan panen telur untuk peternakan ayam skala kecil."
@@ -23,23 +23,24 @@
 
     <script defer src="assets/js/config.js"></script>
     <script defer src="assets/js/api.js"></script>
+    <script defer src="assets/js/auth.js"></script>
     <script defer src="assets/js/ui.js"></script>
     <script defer src="assets/js/beranda.js"></script>
   </head>
 
   <body
     data-page="beranda"
-    class="flex min-h-screen flex-col bg-[var(--mint-cream)] font-sans text-[#2b2b2b] antialiased"
+    class="flex min-h-screen flex-col bg-[var(--mint-cream)] font-sans text-[#1c2a22] antialiased"
   >
     <a
       href="#main-content"
-      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-xl focus:bg-[#3f3f3f] focus:px-4 focus:py-2.5 focus:text-sm focus:font-bold focus:text-white"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-xl focus:bg-brand-700 focus:px-4 focus:py-2.5 focus:text-sm focus:font-bold focus:text-white"
     >
       Lompat ke konten
     </a>
 
     <header
-      class="site-header sticky top-0 z-50 border-b border-[#cccccc]/80 bg-white/85 backdrop-blur-xl"
+      class="site-header sticky top-0 z-50 border-b border-[#d5e0d3]/80 bg-white/85 backdrop-blur-xl"
     >
       <div
         class="mx-auto flex h-[72px] w-full max-w-[1180px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8"
@@ -50,7 +51,7 @@
           aria-label="SiKandang — beranda"
         >
           <span
-            class="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-[#3f3f3f] to-[#595959] text-white shadow-lg shadow-[#595959]/20"
+            class="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-brand-600 to-brand-800 text-white shadow-lg shadow-brand-700/25"
           >
             <svg
               viewBox="0 0 32 32"
@@ -64,20 +65,20 @@
               />
               <path
                 d="M11.6 20.4c1.9 2.1 4.2 3.1 7.4 3.1"
-                stroke="#595959"
+                stroke="#15803d"
                 stroke-width="1.8"
                 stroke-linecap="round"
               />
               <path
                 d="M16 4.8c1.3 0 2.5.5 3.6 1.4"
-                stroke="#cccccc"
+                stroke="#86efac"
                 stroke-width="1.5"
                 stroke-linecap="round"
               />
             </svg>
           </span>
           <span
-            class="font-display text-lg font-extrabold tracking-[-0.01em] text-[#2b2b2b]"
+            class="font-display text-lg font-extrabold tracking-[-0.01em] text-[#1c2a22]"
             >SiKandang</span
           >
         </a>
@@ -85,44 +86,119 @@
         <nav
           id="primary-nav"
           aria-label="Navigasi utama"
-          class="absolute left-4 right-4 top-[76px] z-50 hidden flex-col gap-1 rounded-2xl border border-[#cccccc] bg-white p-3 shadow-2xl md:static md:ml-auto md:flex md:flex-row md:items-center md:gap-1 md:border-0 md:bg-transparent md:p-0 md:shadow-none"
+          class="absolute left-4 right-4 top-[76px] z-50 hidden flex-col gap-1 rounded-2xl border border-[#d5e0d3] bg-white p-3 shadow-2xl lg:static lg:ml-auto lg:flex lg:flex-row lg:items-center lg:gap-1 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none"
         >
           <a
             href="index.html"
             data-nav="beranda"
-            class="rounded-lg px-3 py-2 text-sm font-semibold text-[#595959] transition hover:bg-[#f2f2f2] hover:text-[#2b2b2b]"
+            class="rounded-lg px-3 py-2 text-sm font-semibold text-[#4f6656] transition hover:bg-[#f3f6ef] hover:text-[#1c2a22]"
             >Beranda</a
           >
           <a
             href="pakan.html"
             data-nav="pakan"
-            class="rounded-lg px-3 py-2 text-sm font-semibold text-[#595959] transition hover:bg-[#f2f2f2] hover:text-[#2b2b2b]"
+            class="rounded-lg px-3 py-2 text-sm font-semibold text-[#4f6656] transition hover:bg-[#f3f6ef] hover:text-[#1c2a22]"
             >Pakan</a
           >
           <a
             href="catatan-harian.html"
             data-nav="catatan"
-            class="rounded-lg px-3 py-2 text-sm font-semibold text-[#595959] transition hover:bg-[#f2f2f2] hover:text-[#2b2b2b]"
+            class="rounded-lg px-3 py-2 text-sm font-semibold text-[#4f6656] transition hover:bg-[#f3f6ef] hover:text-[#1c2a22]"
             >Catatan Harian</a
           >
           <a
             href="riwayat-stok.html"
             data-nav="riwayat"
-            class="rounded-lg px-3 py-2 text-sm font-semibold text-[#595959] transition hover:bg-[#f2f2f2] hover:text-[#2b2b2b]"
+            class="rounded-lg px-3 py-2 text-sm font-semibold text-[#4f6656] transition hover:bg-[#f3f6ef] hover:text-[#1c2a22]"
             >Riwayat Stok</a
           >
           <a
             href="catatan-harian.html"
-            class="mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-[#3f3f3f] px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-[#3f3f3f]/15 transition hover:-translate-y-0.5 hover:bg-[#2b2b2b] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#595959] focus-visible:ring-offset-2 active:translate-y-0 md:mt-0 md:ml-2"
+            class="mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-brand-700 px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-brand-700/15 transition hover:-translate-y-0.5 hover:bg-brand-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 active:translate-y-0 lg:mt-0 lg:ml-2"
           >
             <span class="text-base leading-none">+</span> Catat Catatan
           </a>
+          <div
+            data-auth-area
+            class="mt-2 flex flex-col gap-2 border-t border-[#d5e0d3] pt-2.5 lg:mt-0 lg:ml-1.5 lg:flex-row lg:items-center lg:gap-2 lg:border-l lg:border-t-0 lg:border-[#d5e0d3] lg:pl-3.5 lg:pt-0"
+          >
+            <div data-auth-login-wrap>
+              <a
+                href="login.html"
+                data-auth-login
+                class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-brand-200 bg-brand-50 px-4 py-2.5 text-sm font-bold text-brand-800 transition hover:-translate-y-0.5 hover:border-brand-300 hover:bg-brand-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 active:translate-y-0 lg:w-auto"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  class="h-4 w-4"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M15 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3"
+                    stroke="currentColor"
+                    stroke-width="1.9"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                Masuk
+              </a>
+            </div>
+            <div data-auth-user-wrap class="hidden">
+              <div class="flex items-center gap-2">
+                <span
+                  class="flex min-w-0 items-center gap-2 rounded-xl border border-accent-200 bg-accent-50 px-2.5 py-1.5"
+                >
+                  <span
+                    data-auth-initial
+                    class="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-earth-600 text-[11px] font-extrabold text-white"
+                    aria-hidden="true"
+                    >?</span
+                  >
+                  <span class="flex min-w-0 flex-col leading-tight">
+                    <span
+                      data-auth-name
+                      class="max-w-[7.5rem] truncate text-xs font-extrabold text-[#1c2a22]"
+                      >Pengguna</span
+                    >
+                    <span
+                      data-auth-role
+                      class="text-[10px] font-bold uppercase tracking-[0.07em] text-accent-700"
+                      >Petugas</span
+                    >
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  data-auth-logout
+                  class="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-white px-3 py-2 text-xs font-bold text-rose-700 transition hover:bg-rose-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    class="h-3.5 w-3.5"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"
+                      stroke="currentColor"
+                      stroke-width="1.9"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                  Keluar
+                </button>
+              </div>
+            </div>
+          </div>
         </nav>
 
         <button
           id="nav-toggle"
           type="button"
-          class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#cccccc] bg-white text-[#595959] shadow-sm transition hover:bg-[#f2f2f2] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#595959] md:hidden"
+          class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#d5e0d3] bg-white text-[#4f6656] shadow-sm transition hover:bg-[#f3f6ef] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 lg:hidden"
           aria-expanded="false"
           aria-controls="primary-nav"
           aria-label="Buka menu"
@@ -146,7 +222,7 @@
 
     <div
       id="nav-backdrop"
-      class="fixed inset-0 z-40 hidden bg-[#2b2b2b]/40 backdrop-blur-[2px] md:hidden"
+      class="fixed inset-0 z-40 hidden bg-[#1c2a22]/40 backdrop-blur-[2px] lg:hidden"
       aria-hidden="true"
     ></div>
 
@@ -175,27 +251,27 @@
       <section class="pt-7 pb-5 sm:pt-10">
         <div class="mx-auto w-full max-w-[1180px] px-4 sm:px-6 lg:px-8">
           <div
-            class="grid overflow-hidden rounded-[2rem] border border-[#cccccc] bg-white shadow-[0_24px_70px_-50px_rgba(43,43,43,0.35)] lg:grid-cols-[1.08fr_0.92fr]"
+            class="grid overflow-hidden rounded-[2rem] border border-[#d5e0d3] bg-white shadow-[0_24px_70px_-50px_rgba(43,43,43,0.35)] lg:grid-cols-[1.08fr_0.92fr]"
           >
             <div
               class="flex flex-col items-start justify-center p-7 sm:p-10 lg:p-14"
             >
               <span
-                class="inline-flex items-center gap-2 rounded-full border border-[#cccccc] bg-[#f2f2f2] px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.13em] text-[#3f3f3f]"
+                class="inline-flex items-center gap-2 rounded-full border border-accent-200 bg-accent-50 px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.13em] text-accent-800"
               >
-                <span class="h-1.5 w-1.5 rounded-full bg-[#595959]"></span>
+                <span class="h-1.5 w-1.5 rounded-full bg-accent-500"></span>
                 Aplikasi Inkubator &amp; Peternakan
               </span>
 
               <h1
-                class="mt-5 font-display text-4xl font-extrabold leading-[1.05] tracking-[-0.015em] text-[#2b2b2b] sm:text-5xl lg:text-[3.5rem]"
+                class="mt-5 font-display text-4xl font-extrabold leading-[1.05] tracking-[-0.015em] text-[#1c2a22] sm:text-5xl lg:text-[3.5rem]"
               >
                 Pencatatan Pakan &amp; Panen Telur
-                <span class="block text-[#3f3f3f]">untuk Peternakan Ayam</span>
+                <span class="block text-[#15803d]">untuk Peternakan Ayam</span>
               </h1>
 
               <p
-                class="mt-6 max-w-xl text-[15px] leading-7 text-[#595959] sm:text-base"
+                class="mt-6 max-w-xl text-[15px] leading-7 text-[#4f6656] sm:text-base"
               >
                 Kelola stok pakan, catat pemberian pakan harian, dan rekap hasil
                 panen telur dalam satu aplikasi. Validasi stok otomatis, riwayat
@@ -205,7 +281,7 @@
               <div class="mt-8 flex flex-wrap gap-3">
                 <a
                   href="catatan-harian.html"
-                  class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#3f3f3f] px-5 py-3 text-sm font-bold text-white shadow-lg shadow-[#3f3f3f]/20 transition hover:-translate-y-0.5 hover:bg-[#2b2b2b] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#595959] focus-visible:ring-offset-2 active:translate-y-0"
+                  class="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-700 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-brand-700/20 transition hover:-translate-y-0.5 hover:bg-brand-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 active:translate-y-0"
                 >
                   Mulai Catat
                   <svg
@@ -225,20 +301,20 @@
                 </a>
                 <a
                   href="pakan.html"
-                  class="inline-flex items-center justify-center gap-2 rounded-xl border border-[#cccccc] bg-white px-5 py-3 text-sm font-bold text-[#2b2b2b] shadow-sm transition hover:-translate-y-0.5 hover:bg-[#f2f2f2] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#595959] focus-visible:ring-offset-2 active:translate-y-0"
+                  class="inline-flex items-center justify-center gap-2 rounded-xl border border-[#d5e0d3] bg-white px-5 py-3 text-sm font-bold text-[#1c2a22] shadow-sm transition hover:-translate-y-0.5 hover:bg-[#f3f6ef] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 active:translate-y-0"
                 >
                   Lihat Data
                 </a>
               </div>
 
               <div
-                class="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium text-[#595959]"
+                class="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium text-[#4f6656]"
               >
                 <span class="inline-flex items-center gap-1.5">
                   <svg
                     viewBox="0 0 24 24"
                     fill="none"
-                    class="h-4 w-4 text-[#3f3f3f]"
+                    class="h-4 w-4 text-[#15803d]"
                     aria-hidden="true"
                   >
                     <path
@@ -255,7 +331,7 @@
                   <svg
                     viewBox="0 0 24 24"
                     fill="none"
-                    class="h-4 w-4 text-[#3f3f3f]"
+                    class="h-4 w-4 text-[#15803d]"
                     aria-hidden="true"
                   >
                     <path
@@ -338,7 +414,7 @@
                   />
                   <path
                     d="M99 194c11 10 24 15 41 15"
-                    stroke="#cccccc"
+                    stroke="#d5e0d3"
                     stroke-opacity=".8"
                     stroke-width="2.4"
                     stroke-linecap="round"
@@ -368,7 +444,7 @@
                     cx="115"
                     cy="236"
                     r="3"
-                    fill="#a5a5a5"
+                    fill="#9fb2a3"
                     fill-opacity=".55"
                   />
                   <path
@@ -383,10 +459,10 @@
 
               <div class="relative z-10">
                 <div
-                  class="mb-3 inline-flex flex-col rounded-2xl bg-white px-4 py-3 text-[#2b2b2b] shadow-2xl shadow-black/20"
+                  class="mb-3 inline-flex flex-col rounded-2xl border-l-4 border-accent-400 bg-white px-4 py-3 text-[#1c2a22] shadow-2xl shadow-black/20"
                 >
                   <span
-                    class="text-[10px] font-bold uppercase tracking-[0.09em] text-[#7f7f7f]"
+                    class="text-[10px] font-bold uppercase tracking-[0.09em] text-[#74857a]"
                     data-hero-stock-label
                     >Stok Konsentrat</span
                   >
@@ -396,7 +472,7 @@
                       data-hero-stock
                       >95</strong
                     >
-                    <span class="text-xs font-bold text-[#595959]">kg</span>
+                    <span class="text-xs font-bold text-[#4f6656]">kg</span>
                   </span>
                 </div>
 
@@ -434,17 +510,17 @@
             <div>
               <h2
                 id="ringkasan-title"
-                class="font-display text-xl font-extrabold tracking-[-0.01em] text-[#2b2b2b] sm:text-2xl"
+                class="font-display text-xl font-extrabold tracking-[-0.01em] text-[#1c2a22] sm:text-2xl"
               >
                 Ringkasan Data
               </h2>
-              <p class="mt-1 text-xs text-[#595959]">
+              <p class="mt-1 text-xs text-[#4f6656]">
                 Angka dihitung dari data pakan dan catatan harian.
               </p>
             </div>
             <span
               id="data-source"
-              class="inline-flex w-fit items-center gap-1.5 rounded-full border border-[#cccccc] bg-white px-2.5 py-1 text-[10px] font-bold text-[#595959] shadow-sm"
+              class="inline-flex w-fit items-center gap-1.5 rounded-full border border-[#d5e0d3] bg-white px-2.5 py-1 text-[10px] font-bold text-[#4f6656] shadow-sm"
             >
               <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
               Menghubungkan data...
@@ -453,15 +529,15 @@
 
           <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
             <article
-              class="group rounded-2xl border border-[#cccccc] bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+              class="group rounded-2xl border border-[#d5e0d3] bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
             >
               <div class="flex items-center justify-between gap-2">
                 <span
-                  class="text-[10px] font-bold uppercase tracking-[0.05em] text-[#595959]"
+                  class="text-[10px] font-bold uppercase tracking-[0.05em] text-[#4f6656]"
                   >Jenis Pakan</span
                 >
                 <span
-                  class="grid h-7 w-7 place-items-center rounded-lg bg-[#f2f2f2] text-[#3f3f3f]"
+                  class="grid h-7 w-7 place-items-center rounded-lg bg-brand-100 text-brand-700"
                 >
                   <svg
                     viewBox="0 0 24 24"
@@ -487,7 +563,7 @@
               <div class="mt-3 flex items-baseline gap-1.5">
                 <span
                   data-stat="pakan"
-                  class="hidden text-2xl font-extrabold tracking-[-0.01em] text-[#2b2b2b]"
+                  class="hidden text-2xl font-extrabold tracking-[-0.01em] text-[#1c2a22]"
                   >0</span
                 >
                 <span
@@ -498,15 +574,15 @@
             </article>
 
             <article
-              class="group rounded-2xl border border-[#cccccc] bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+              class="group rounded-2xl border border-[#d5e0d3] bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
             >
               <div class="flex items-center justify-between gap-2">
                 <span
-                  class="text-[10px] font-bold uppercase tracking-[0.05em] text-[#595959]"
+                  class="text-[10px] font-bold uppercase tracking-[0.05em] text-[#4f6656]"
                   >Total Stok</span
                 >
                 <span
-                  class="grid h-7 w-7 place-items-center rounded-lg bg-[#f2f2f2] text-[#3f3f3f]"
+                  class="grid h-7 w-7 place-items-center rounded-lg bg-accent-100 text-accent-700"
                 >
                   <svg
                     viewBox="0 0 24 24"
@@ -532,27 +608,27 @@
               <div class="mt-3 flex items-baseline gap-1.5">
                 <span
                   data-stat="stok"
-                  class="hidden text-2xl font-extrabold tracking-[-0.01em] text-[#3f3f3f]"
+                  class="hidden text-2xl font-extrabold tracking-[-0.01em] text-[#15803d]"
                   >0</span
                 >
                 <span
                   data-stat-skeleton
                   class="skeleton skeleton--value mt-0"
                 ></span>
-                <span class="text-[11px] font-bold text-[#7f7f7f]">kg</span>
+                <span class="text-[11px] font-bold text-[#74857a]">kg</span>
               </div>
             </article>
 
             <article
-              class="group rounded-2xl border border-[#cccccc] bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+              class="group rounded-2xl border border-[#d5e0d3] bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
             >
               <div class="flex items-center justify-between gap-2">
                 <span
-                  class="text-[10px] font-bold uppercase tracking-[0.05em] text-[#595959]"
+                  class="text-[10px] font-bold uppercase tracking-[0.05em] text-[#4f6656]"
                   >Telur Tercatat</span
                 >
                 <span
-                  class="grid h-7 w-7 place-items-center rounded-lg bg-[#f2f2f2] text-[#3f3f3f]"
+                  class="grid h-7 w-7 place-items-center rounded-lg bg-accent-100 text-accent-700"
                 >
                   <svg
                     viewBox="0 0 24 24"
@@ -572,27 +648,27 @@
               <div class="mt-3 flex items-baseline gap-1.5">
                 <span
                   data-stat="telur"
-                  class="hidden text-2xl font-extrabold tracking-[-0.01em] text-[#2b2b2b]"
+                  class="hidden text-2xl font-extrabold tracking-[-0.01em] text-[#1c2a22]"
                   >0</span
                 >
                 <span
                   data-stat-skeleton
                   class="skeleton skeleton--value mt-0"
                 ></span>
-                <span class="text-[11px] font-bold text-[#7f7f7f]">butir</span>
+                <span class="text-[11px] font-bold text-[#74857a]">butir</span>
               </div>
             </article>
 
             <article
-              class="group rounded-2xl border border-[#cccccc] bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+              class="group rounded-2xl border border-[#d5e0d3] bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
             >
               <div class="flex items-center justify-between gap-2">
                 <span
-                  class="text-[10px] font-bold uppercase tracking-[0.05em] text-[#595959]"
+                  class="text-[10px] font-bold uppercase tracking-[0.05em] text-[#4f6656]"
                   >Kandang Aktif</span
                 >
                 <span
-                  class="grid h-7 w-7 place-items-center rounded-lg bg-[#f2f2f2] text-[#3f3f3f]"
+                  class="grid h-7 w-7 place-items-center rounded-lg bg-earth-100 text-earth-700"
                 >
                   <svg
                     viewBox="0 0 24 24"
@@ -618,27 +694,27 @@
               <div class="mt-3 flex items-baseline gap-1.5">
                 <span
                   data-stat="kandang"
-                  class="hidden text-2xl font-extrabold tracking-[-0.01em] text-[#2b2b2b]"
+                  class="hidden text-2xl font-extrabold tracking-[-0.01em] text-[#1c2a22]"
                   >0</span
                 >
                 <span
                   data-stat-skeleton
                   class="skeleton skeleton--value mt-0"
                 ></span>
-                <span class="text-[11px] font-bold text-[#7f7f7f]">unit</span>
+                <span class="text-[11px] font-bold text-[#74857a]">unit</span>
               </div>
             </article>
 
             <article
-              class="group rounded-2xl border border-[#cccccc] bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+              class="group rounded-2xl border border-[#d5e0d3] bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
             >
               <div class="flex items-center justify-between gap-2">
                 <span
-                  class="text-[10px] font-bold uppercase tracking-[0.05em] text-[#595959]"
+                  class="text-[10px] font-bold uppercase tracking-[0.05em] text-[#4f6656]"
                   >Pakan Diberi</span
                 >
                 <span
-                  class="grid h-7 w-7 place-items-center rounded-lg bg-[#f2f2f2] text-[#3f3f3f]"
+                  class="grid h-7 w-7 place-items-center rounded-lg bg-brand-100 text-brand-700"
                 >
                   <svg
                     viewBox="0 0 24 24"
@@ -664,27 +740,27 @@
               <div class="mt-3 flex items-baseline gap-1.5">
                 <span
                   data-stat="pakan-diberi"
-                  class="hidden text-2xl font-extrabold tracking-[-0.01em] text-[#2b2b2b]"
+                  class="hidden text-2xl font-extrabold tracking-[-0.01em] text-[#1c2a22]"
                   >0</span
                 >
                 <span
                   data-stat-skeleton
                   class="skeleton skeleton--value mt-0"
                 ></span>
-                <span class="text-[11px] font-bold text-[#7f7f7f]">kg</span>
+                <span class="text-[11px] font-bold text-[#74857a]">kg</span>
               </div>
             </article>
 
             <article
-              class="group rounded-2xl border border-[#cccccc] bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+              class="group rounded-2xl border border-[#d5e0d3] bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
             >
               <div class="flex items-center justify-between gap-2">
                 <span
-                  class="text-[10px] font-bold uppercase tracking-[0.05em] text-[#595959]"
+                  class="text-[10px] font-bold uppercase tracking-[0.05em] text-[#4f6656]"
                   >Total Panen</span
                 >
                 <span
-                  class="grid h-7 w-7 place-items-center rounded-lg bg-[#f2f2f2] text-[#3f3f3f]"
+                  class="grid h-7 w-7 place-items-center rounded-lg bg-accent-100 text-accent-700"
                 >
                   <svg
                     viewBox="0 0 24 24"
@@ -704,14 +780,14 @@
               <div class="mt-3 flex items-baseline gap-1.5">
                 <span
                   data-stat="panen"
-                  class="hidden text-2xl font-extrabold tracking-[-0.01em] text-[#2b2b2b]"
+                  class="hidden text-2xl font-extrabold tracking-[-0.01em] text-[#1c2a22]"
                   >0</span
                 >
                 <span
                   data-stat-skeleton
                   class="skeleton skeleton--value mt-0"
                 ></span>
-                <span class="text-[11px] font-bold text-[#7f7f7f]">kg</span>
+                <span class="text-[11px] font-bold text-[#74857a]">kg</span>
               </div>
             </article>
           </div>
@@ -722,17 +798,17 @@
             <div>
               <h2
                 id="stok-title"
-                class="font-display text-xl font-extrabold tracking-[-0.01em] text-[#2b2b2b] sm:text-2xl"
+                class="font-display text-xl font-extrabold tracking-[-0.01em] text-[#1c2a22] sm:text-2xl"
               >
                 Stok Pakan
               </h2>
-              <p class="mt-1 text-xs text-[#595959]">
+              <p class="mt-1 text-xs text-[#4f6656]">
                 Pantau sisa stok dan status ketersediaan.
               </p>
             </div>
             <a
               href="pakan.html"
-              class="inline-flex items-center gap-1.5 text-xs font-bold text-[#3f3f3f] transition hover:gap-2.5 hover:text-[#2b2b2b]"
+              class="inline-flex items-center gap-1.5 text-xs font-bold text-[#15803d] transition hover:gap-2.5 hover:text-[#1c2a22]"
             >
               Lihat semua
               <svg
@@ -754,7 +830,7 @@
 
           <div id="stock-grid" class="grid gap-4 md:grid-cols-3">
             <div
-              class="rounded-2xl border border-[#cccccc] bg-white p-5 shadow-sm"
+              class="rounded-2xl border border-[#d5e0d3] bg-white p-5 shadow-sm"
             >
               <div class="flex items-center justify-between">
                 <span class="skeleton skeleton--text w-24"></span
@@ -765,7 +841,7 @@
               <span class="skeleton skeleton--text mt-2 w-2/3"></span>
             </div>
             <div
-              class="rounded-2xl border border-[#cccccc] bg-white p-5 shadow-sm"
+              class="rounded-2xl border border-[#d5e0d3] bg-white p-5 shadow-sm"
             >
               <div class="flex items-center justify-between">
                 <span class="skeleton skeleton--text w-20"></span
@@ -776,7 +852,7 @@
               <span class="skeleton skeleton--text mt-2 w-2/3"></span>
             </div>
             <div
-              class="rounded-2xl border border-[#cccccc] bg-white p-5 shadow-sm"
+              class="rounded-2xl border border-[#d5e0d3] bg-white p-5 shadow-sm"
             >
               <div class="flex items-center justify-between">
                 <span class="skeleton skeleton--text w-28"></span
@@ -793,19 +869,19 @@
           <div class="mb-4">
             <h2
               id="cuaca-title"
-              class="font-display text-xl font-extrabold tracking-[-0.01em] text-[#2b2b2b] sm:text-2xl"
+              class="font-display text-xl font-extrabold tracking-[-0.01em] text-[#1c2a22] sm:text-2xl"
             >
               Cuaca Kandang
             </h2>
-            <p class="mt-1 text-xs text-[#595959]">
+            <p class="mt-1 text-xs text-[#4f6656]">
               Data cuaca terkini dari Open-Meteo untuk area Ponorogo.
             </p>
           </div>
           <div
             id="cuaca-card"
-            class="rounded-2xl border border-[#cccccc] bg-white p-5 shadow-sm"
+            class="rounded-2xl border border-[#d5e0d3] bg-white p-5 shadow-sm"
           >
-            <p class="text-xs font-medium text-[#7f7f7f]">
+            <p class="text-xs font-medium text-[#74857a]">
               Memuat data cuaca...
             </p>
           </div>
@@ -816,17 +892,17 @@
             <div>
               <h2
                 id="catatan-terakhir-title"
-                class="font-display text-xl font-extrabold tracking-[-0.01em] text-[#2b2b2b] sm:text-2xl"
+                class="font-display text-xl font-extrabold tracking-[-0.01em] text-[#1c2a22] sm:text-2xl"
               >
                 Catatan Harian Terakhir
               </h2>
-              <p class="mt-1 text-xs text-[#595959]">
+              <p class="mt-1 text-xs text-[#4f6656]">
                 Empat pencatatan terbaru dari kandang.
               </p>
             </div>
             <a
               href="catatan-harian.html"
-              class="inline-flex items-center gap-1.5 text-xs font-bold text-[#3f3f3f] transition hover:gap-2.5 hover:text-[#2b2b2b]"
+              class="inline-flex items-center gap-1.5 text-xs font-bold text-[#15803d] transition hover:gap-2.5 hover:text-[#1c2a22]"
             >
               Lihat semua
               <svg
@@ -847,49 +923,49 @@
           </div>
 
           <div
-            class="overflow-hidden rounded-2xl border border-[#cccccc] bg-white shadow-sm"
+            class="overflow-hidden rounded-2xl border border-[#d5e0d3] bg-white shadow-sm"
           >
             <div class="overflow-x-auto">
               <table class="table-stack w-full text-left text-[13px]">
-                <thead class="bg-[#f2f2f2]/80">
-                  <tr class="border-b border-[#cccccc]">
+                <thead class="bg-[#f3f6ef]/80">
+                  <tr class="border-b border-[#d5e0d3]">
                     <th
-                      class="whitespace-nowrap px-5 py-3 text-[10px] font-bold uppercase tracking-[0.08em] text-[#595959]"
+                      class="whitespace-nowrap px-5 py-3 text-[10px] font-bold uppercase tracking-[0.08em] text-[#4f6656]"
                     >
                       Tanggal
                     </th>
                     <th
-                      class="whitespace-nowrap px-5 py-3 text-[10px] font-bold uppercase tracking-[0.08em] text-[#595959]"
+                      class="whitespace-nowrap px-5 py-3 text-[10px] font-bold uppercase tracking-[0.08em] text-[#4f6656]"
                     >
                       Kandang
                     </th>
                     <th
-                      class="whitespace-nowrap px-5 py-3 text-[10px] font-bold uppercase tracking-[0.08em] text-[#595959]"
+                      class="whitespace-nowrap px-5 py-3 text-[10px] font-bold uppercase tracking-[0.08em] text-[#4f6656]"
                     >
                       Pakan
                     </th>
                     <th
-                      class="whitespace-nowrap px-5 py-3 text-[10px] font-bold uppercase tracking-[0.08em] text-[#595959]"
+                      class="whitespace-nowrap px-5 py-3 text-[10px] font-bold uppercase tracking-[0.08em] text-[#4f6656]"
                     >
                       Jumlah
                     </th>
                     <th
-                      class="whitespace-nowrap px-5 py-3 text-[10px] font-bold uppercase tracking-[0.08em] text-[#595959]"
+                      class="whitespace-nowrap px-5 py-3 text-[10px] font-bold uppercase tracking-[0.08em] text-[#4f6656]"
                     >
                       Telur
                     </th>
                     <th
-                      class="whitespace-nowrap px-5 py-3 text-[10px] font-bold uppercase tracking-[0.08em] text-[#595959]"
+                      class="whitespace-nowrap px-5 py-3 text-[10px] font-bold uppercase tracking-[0.08em] text-[#4f6656]"
                     >
                       Berat
                     </th>
                   </tr>
                 </thead>
-                <tbody id="latest-body" class="divide-y divide-[#e6e6e6]">
+                <tbody id="latest-body" class="divide-y divide-[#e3ebe0]">
                   <tr class="state-row">
                     <td
                       colspan="6"
-                      class="px-5 py-10 text-center text-xs font-medium text-[#7f7f7f]"
+                      class="px-5 py-10 text-center text-xs font-medium text-[#74857a]"
                     >
                       Memuat catatan terbaru...
                     </td>
@@ -898,12 +974,12 @@
               </table>
             </div>
             <div
-              class="flex items-center justify-between gap-3 border-t border-[#e6e6e6] px-5 py-3 text-[11px] text-[#595959]"
+              class="flex items-center justify-between gap-3 border-t border-[#e3ebe0] px-5 py-3 text-[11px] text-[#4f6656]"
             >
               <span>Menampilkan maksimal 4 catatan terakhir</span>
               <a
                 href="catatan-harian.html"
-                class="font-bold text-[#3f3f3f] hover:text-[#2b2b2b]"
+                class="font-bold text-[#15803d] hover:text-[#1c2a22]"
                 >Kelola catatan →</a
               >
             </div>
@@ -914,69 +990,69 @@
           <div class="mb-4">
             <h2
               id="alur-title"
-              class="font-display text-xl font-extrabold tracking-[-0.01em] text-[#2b2b2b] sm:text-2xl"
+              class="font-display text-xl font-extrabold tracking-[-0.01em] text-[#1c2a22] sm:text-2xl"
             >
               Alur Kerja
             </h2>
-            <p class="mt-1 text-xs text-[#595959]">
+            <p class="mt-1 text-xs text-[#4f6656]">
               Empat langkah sederhana setiap hari.
             </p>
           </div>
 
           <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <article
-              class="rounded-2xl border border-[#cccccc] bg-white p-5 shadow-sm"
+              class="rounded-2xl border border-[#d5e0d3] bg-white p-5 shadow-sm"
             >
               <span
-                class="grid h-9 w-9 place-items-center rounded-full bg-[#3f3f3f] text-sm font-extrabold text-white"
+                class="grid h-9 w-9 place-items-center rounded-full bg-brand-700 text-sm font-extrabold text-white"
                 >1</span
               >
-              <h3 class="mt-4 text-sm font-extrabold text-[#2b2b2b]">
+              <h3 class="mt-4 text-sm font-extrabold text-[#1c2a22]">
                 Catat Pemberian
               </h3>
-              <p class="mt-1.5 text-xs leading-5 text-[#595959]">
+              <p class="mt-1.5 text-xs leading-5 text-[#4f6656]">
                 Pilih pakan, jumlah kg, dan kandang tujuan.
               </p>
             </article>
             <article
-              class="rounded-2xl border border-[#cccccc] bg-white p-5 shadow-sm"
+              class="rounded-2xl border border-[#d5e0d3] bg-white p-5 shadow-sm"
             >
               <span
-                class="grid h-9 w-9 place-items-center rounded-full bg-[#3f3f3f] text-sm font-extrabold text-white"
+                class="grid h-9 w-9 place-items-center rounded-full bg-accent-400 text-sm font-extrabold text-[#1c2a22]"
                 >2</span
               >
-              <h3 class="mt-4 text-sm font-extrabold text-[#2b2b2b]">
+              <h3 class="mt-4 text-sm font-extrabold text-[#1c2a22]">
                 Validasi Stok
               </h3>
-              <p class="mt-1.5 text-xs leading-5 text-[#595959]">
+              <p class="mt-1.5 text-xs leading-5 text-[#4f6656]">
                 Trigger database menolak bila stok kurang.
               </p>
             </article>
             <article
-              class="rounded-2xl border border-[#cccccc] bg-white p-5 shadow-sm"
+              class="rounded-2xl border border-[#d5e0d3] bg-white p-5 shadow-sm"
             >
               <span
-                class="grid h-9 w-9 place-items-center rounded-full bg-[#3f3f3f] text-sm font-extrabold text-white"
+                class="grid h-9 w-9 place-items-center rounded-full bg-earth-600 text-sm font-extrabold text-white"
                 >3</span
               >
-              <h3 class="mt-4 text-sm font-extrabold text-[#2b2b2b]">
+              <h3 class="mt-4 text-sm font-extrabold text-[#1c2a22]">
                 Panen Telur
               </h3>
-              <p class="mt-1.5 text-xs leading-5 text-[#595959]">
+              <p class="mt-1.5 text-xs leading-5 text-[#4f6656]">
                 Jumlah butir dan berat telur dicatat.
               </p>
             </article>
             <article
-              class="rounded-2xl border border-[#cccccc] bg-white p-5 shadow-sm"
+              class="rounded-2xl border border-[#d5e0d3] bg-white p-5 shadow-sm"
             >
               <span
-                class="grid h-9 w-9 place-items-center rounded-full bg-[#3f3f3f] text-sm font-extrabold text-white"
+                class="grid h-9 w-9 place-items-center rounded-full bg-brand-800 text-sm font-extrabold text-white"
                 >4</span
               >
-              <h3 class="mt-4 text-sm font-extrabold text-[#2b2b2b]">
+              <h3 class="mt-4 text-sm font-extrabold text-[#1c2a22]">
                 Mutasi Tercatat
               </h3>
-              <p class="mt-1.5 text-xs leading-5 text-[#595959]">
+              <p class="mt-1.5 text-xs leading-5 text-[#4f6656]">
                 Riwayat stok tersimpan otomatis di log.
               </p>
             </article>
@@ -984,7 +1060,7 @@
         </section>
 
         <section
-          class="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#595959] via-[#3f3f3f] to-[#2b2b2b] px-6 py-14 text-center text-white shadow-[0_30px_60px_-30px_rgba(43,43,43,0.55)] sm:px-10 sm:py-16"
+          class="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-600 via-brand-700 to-[#0f3d24] px-6 py-14 text-center text-white shadow-[0_30px_60px_-30px_rgba(43,43,43,0.55)] sm:px-10 sm:py-16"
         >
           <div
             class="dot-grid absolute inset-0 opacity-[0.13]"
@@ -1004,7 +1080,7 @@
             </p>
             <a
               href="catatan-harian.html"
-              class="mt-7 inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-extrabold text-[#2b2b2b] shadow-lg shadow-black/10 transition hover:-translate-y-0.5 hover:bg-[#f2f2f2] focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#3f3f3f] active:translate-y-0"
+              class="mt-7 inline-flex items-center justify-center gap-2 rounded-xl bg-accent-400 px-6 py-3 text-sm font-extrabold text-[#1c2a22] shadow-lg shadow-black/10 transition hover:-translate-y-0.5 hover:bg-accent-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand-700 active:translate-y-0"
             >
               Mulai Sekarang
               <svg
@@ -1028,13 +1104,13 @@
     </main>
 
     <footer
-      class="site-footer mt-20 border-t border-[#2b2b2b] bg-[#2b2b2b] py-7 text-xs text-[#a5a5a5]"
+      class="site-footer mt-20 border-t-4 border-accent-400 bg-[#132a1d] py-7 text-xs text-[#c7d6ca]"
     >
       <div
         class="mx-auto flex w-full max-w-[1180px] flex-col gap-3 px-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8"
       >
         <p>SiKandang — UTS Database Systems II &amp; Web Programming Dasar</p>
-        <p>Awalis (Frontend) · Tamam (Backend) · Jawed (Database)</p>
+        <p class="text-accent-200/90">Awalis (Frontend) · Tamam (Backend) · Jawed (Database)</p>
       </div>
     </footer>
   </body>

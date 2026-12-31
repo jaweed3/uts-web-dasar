@@ -77,5 +77,9 @@ disebut di laporan.
   di repo). Password admin bisa diganti lewat `php db/mongodb/change-password.php
   <username> <password_lama> <password_baru>`.
 - Layer auth: `verifyPassword()` (null = gagal, balas 401 tanpa membedakan
-  sebab), `create()`, `changePassword()`.
+  sebab), `create()`, `changePassword()`. Dokumen user yang dikembalikan
+  `petakan()` hanya `id_user`, `username`, `nama`, `role` (tanpa
+  `password_hash`) dan dipakai `AuthController` untuk mengisi sesi PHP.
+- Sesi HTTP dikelola `src/core/Auth.php` (PHP session + cookie
+  `sikandang_session`), bukan disimpan di MongoDB.
 - Uji manual: `php db/mongodb/test-users.php`.

@@ -163,7 +163,7 @@
       hintElement.className = "mt-1 text-[11px] font-semibold text-brand-700";
     } else {
       hintElement.textContent = fallbackText;
-      hintElement.className = "mt-1 text-[11px] text-[#7f7f7f]";
+      hintElement.className = "mt-1 text-[11px] text-[#74857a]";
     }
   }
 
@@ -200,7 +200,7 @@
     return `
       <div class="row-actions flex flex-wrap items-center justify-end gap-0.5">
         ${detail}
-        <button type="button" data-action="edit" data-id="${item.id_beri}" class="rounded-lg px-2 py-1.5 text-[11.5px] font-bold text-[#595959] transition hover:bg-[#f2f2f2] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7f7f7f]">Edit</button>
+        <button type="button" data-action="edit" data-id="${item.id_beri}" class="rounded-lg px-2 py-1.5 text-[11.5px] font-bold text-[#4f6656] transition hover:bg-[#f3f6ef] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#74857a]">Edit</button>
         <button type="button" data-action="delete" data-id="${item.id_beri}" class="rounded-lg px-2 py-1.5 text-[11.5px] font-bold text-rose-600 transition hover:bg-rose-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">Hapus</button>
       </div>
     `;
@@ -208,26 +208,26 @@
 
   function catatanRow(item) {
     return `
-      <tr class="transition hover:bg-[#f2f2f2]/70">
-        <td data-label="Tanggal" class="whitespace-nowrap px-5 py-3.5 text-[13px] text-[#595959]">${UI.formatDate(
+      <tr class="transition hover:bg-[#f3f6ef]/70">
+        <td data-label="Tanggal" class="whitespace-nowrap px-5 py-3.5 text-[13px] text-[#4f6656]">${UI.formatDate(
           item.tanggal,
         )}</td>
         <td data-label="Kandang" class="whitespace-nowrap px-5 py-3.5">
-          <span class="inline-flex rounded-lg bg-[#f2f2f2] px-2 py-1 text-[11px] font-extrabold text-[#2b2b2b]">${UI.escapeHTML(
+          <span class="inline-flex rounded-lg bg-[#f3f6ef] px-2 py-1 text-[11px] font-extrabold text-[#1c2a22]">${UI.escapeHTML(
             item.kandang,
           )}</span>
         </td>
-        <td data-label="Pakan" class="px-5 py-3.5 text-[13px] text-[#595959]">${UI.escapeHTML(
+        <td data-label="Pakan" class="px-5 py-3.5 text-[13px] text-[#4f6656]">${UI.escapeHTML(
           item.nama_pakan,
         )}</td>
-        <td data-label="Pakan (kg)" class="whitespace-nowrap px-5 py-3.5 text-[13px] text-[#595959]">${UI.formatNumber(
+        <td data-label="Pakan (kg)" class="whitespace-nowrap px-5 py-3.5 text-[13px] text-[#4f6656]">${UI.formatNumber(
           item.jumlah_pakan_kg,
         )}</td>
-        <td data-label="Telur" class="whitespace-nowrap px-5 py-3.5 text-[13px] text-[#595959]">${UI.formatNumber(
+        <td data-label="Telur" class="whitespace-nowrap px-5 py-3.5 text-[13px] text-[#4f6656]">${UI.formatNumber(
           item.jumlah_telur,
           0,
         )} butir</td>
-        <td data-label="Berat (kg)" class="whitespace-nowrap px-5 py-3.5 text-[13px] text-[#595959]">${UI.formatNumber(
+        <td data-label="Berat (kg)" class="whitespace-nowrap px-5 py-3.5 text-[13px] text-[#4f6656]">${UI.formatNumber(
           item.berat_telur_kg,
         )}</td>
         <td data-label="Aksi" class="cell-actions whitespace-nowrap px-5 py-3.5 text-right">${actionButtons(
@@ -262,7 +262,7 @@
         title: "Tidak ada hasil",
         text: "Coba kata kunci lain atau ubah filter pakan.",
         action:
-          '<button type="button" data-clear-filter class="mt-4 inline-flex items-center gap-1.5 rounded-lg border border-[#cccccc] bg-white px-3.5 py-2 text-xs font-bold text-[#2b2b2b] transition hover:bg-[#f2f2f2]">Bersihkan filter</button>',
+          '<button type="button" data-clear-filter class="mt-4 inline-flex items-center gap-1.5 rounded-lg border border-[#d5e0d3] bg-white px-3.5 py-2 text-xs font-bold text-[#1c2a22] transition hover:bg-[#f3f6ef]">Bersihkan filter</button>',
       });
     } else {
       tableBody.innerHTML = items.map(catatanRow).join("");
@@ -550,11 +550,11 @@
         ${cards
           .map(
             ([label, value]) => `
-              <div class="rounded-xl border border-[#cccccc] bg-[#f2f2f2]/70 px-3.5 py-3">
-                <span class="text-[10px] font-bold uppercase tracking-[0.07em] text-[#7f7f7f]">${UI.escapeHTML(
+              <div class="rounded-xl border border-[#d5e0d3] bg-[#f3f6ef]/70 px-3.5 py-3">
+                <span class="text-[10px] font-bold uppercase tracking-[0.07em] text-[#74857a]">${UI.escapeHTML(
                   label,
                 )}</span>
-                <p class="mt-1 text-sm font-extrabold text-[#2b2b2b]">${UI.escapeHTML(
+                <p class="mt-1 text-sm font-extrabold text-[#1c2a22]">${UI.escapeHTML(
                   value,
                 )}</p>
               </div>
