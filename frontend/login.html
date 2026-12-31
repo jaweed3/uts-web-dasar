@@ -25,6 +25,7 @@
     <script defer src="assets/js/api.js"></script>
     <script defer src="assets/js/auth.js"></script>
     <script defer src="assets/js/ui.js"></script>
+    <script defer src="assets/js/loading.js"></script>
     <script defer src="assets/js/login.js"></script>
   </head>
 
@@ -264,11 +265,12 @@
           </div>
 
           <h2
+            id="auth-title"
             class="mt-3 font-display text-3xl font-extrabold tracking-[-0.015em] text-[#1c2a22] sm:text-4xl"
           >
             Masuk ke akun
           </h2>
-          <p class="mt-2 text-sm leading-6 text-[#4f6656]">
+          <p id="auth-subtitle" class="mt-2 text-sm leading-6 text-[#4f6656]">
             Gunakan akun yang terdaftar untuk melanjutkan pencatatan pakan dan
             panen telur.
           </p>
@@ -398,20 +400,148 @@
             </button>
           </form>
 
-          <div
-            class="mt-6 rounded-2xl border border-earth-200 bg-earth-50 px-4 py-3 text-xs leading-5 text-earth-800"
-          >
-            <span class="font-bold">Belum punya akun?</span>
-            Minta admin menambahkan akunmu lewat
-            <code
-              class="rounded bg-white px-1.5 py-0.5 font-mono text-[11px] font-semibold text-earth-900"
-              >UserRepository</code
+          <form id="register-form" class="mt-7 hidden space-y-4" novalidate>
+            <div
+              id="register-alert"
+              data-form-alert
+              role="alert"
+              hidden
+              class="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-xs font-semibold leading-5 text-rose-700"
+            ></div>
+
+            <div>
+              <label
+                for="register-nama"
+                class="block text-xs font-bold text-[#1c2a22]"
+                >Nama lengkap</label
+              >
+              <input
+                id="register-nama"
+                name="nama"
+                type="text"
+                autocomplete="name"
+                maxlength="100"
+                placeholder="Nama peserta"
+                class="field mt-1.5 w-full rounded-xl px-3.5 py-3 text-sm text-[#1c2a22] shadow-sm outline-none transition placeholder:text-[#74857a]"
+              />
+              <p
+                data-field-error="nama"
+                class="mt-1.5 hidden text-[11px] font-semibold text-rose-600"
+              ></p>
+            </div>
+
+            <div>
+              <label
+                for="register-username"
+                class="block text-xs font-bold text-[#1c2a22]"
+                >Username</label
+              >
+              <input
+                id="register-username"
+                name="username"
+                type="text"
+                autocomplete="username"
+                autocapitalize="none"
+                spellcheck="false"
+                minlength="3"
+                maxlength="50"
+                placeholder="Min. 3 karakter (huruf/angka)"
+                class="field mt-1.5 w-full rounded-xl px-3.5 py-3 text-sm text-[#1c2a22] shadow-sm outline-none transition placeholder:text-[#74857a]"
+              />
+              <p
+                data-field-error="username"
+                class="mt-1.5 hidden text-[11px] font-semibold text-rose-600"
+              ></p>
+            </div>
+
+            <div>
+              <label
+                for="register-password"
+                class="block text-xs font-bold text-[#1c2a22]"
+                >Password</label
+              >
+              <div class="relative mt-1.5">
+                <input
+                  id="register-password"
+                  name="password"
+                  type="password"
+                  autocomplete="new-password"
+                  minlength="8"
+                  maxlength="200"
+                  placeholder="Min. 8 karakter"
+                  class="field w-full rounded-xl py-3 pl-3.5 pr-24 text-sm text-[#1c2a22] shadow-sm outline-none transition placeholder:text-[#74857a]"
+                />
+                <button
+                  id="register-toggle-password"
+                  type="button"
+                  class="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg px-2.5 py-1.5 text-[11px] font-bold text-brand-700 transition hover:bg-brand-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+                  aria-label="Tampilkan password"
+                  aria-pressed="false"
+                >
+                  Lihat
+                </button>
+              </div>
+              <p
+                data-field-error="password"
+                class="mt-1.5 hidden text-[11px] font-semibold text-rose-600"
+              ></p>
+            </div>
+
+            <div>
+              <label
+                for="register-konfirmasi_password"
+                class="block text-xs font-bold text-[#1c2a22]"
+                >Konfirmasi password</label
+              >
+              <input
+                id="register-konfirmasi_password"
+                name="konfirmasi_password"
+                type="password"
+                autocomplete="new-password"
+                maxlength="200"
+                placeholder="Ulangi password"
+                class="field mt-1.5 w-full rounded-xl px-3.5 py-3 text-sm text-[#1c2a22] shadow-sm outline-none transition placeholder:text-[#74857a]"
+              />
+              <p
+                data-field-error="konfirmasi_password"
+                class="mt-1.5 hidden text-[11px] font-semibold text-rose-600"
+              ></p>
+            </div>
+
+            <button
+              id="register-submit"
+              type="submit"
+              class="btn-primary group inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-extrabold text-white transition hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-70"
             >
-            atau seed
-            <code
-              class="rounded bg-white px-1.5 py-0.5 font-mono text-[11px] font-semibold text-earth-900"
-              >setup.php</code
-            >.
+              <span>Daftar &amp; Masuk</span>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                class="h-4 w-4 transition group-hover:translate-x-0.5"
+                aria-hidden="true"
+              >
+                <path
+                  d="M5 12h14m-5-5 5 5-5 5"
+                  stroke="currentColor"
+                  stroke-width="2.1"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </button>
+          </form>
+
+          <div
+            class="mt-6 rounded-2xl border border-earth-200 bg-earth-50 px-4 py-3 text-center text-xs leading-5 text-earth-800"
+          >
+            <span id="auth-switch-text" class="font-bold">Belum punya akun?</span>
+            <button
+              id="auth-switch"
+              type="button"
+              class="ml-1 font-extrabold text-brand-700 underline decoration-brand-300 underline-offset-2 transition hover:text-brand-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+            >
+              Daftar peserta
+            </button>
           </div>
         </section>
       </div>

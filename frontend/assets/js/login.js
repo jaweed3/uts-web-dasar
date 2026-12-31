@@ -7,26 +7,49 @@
 
   const state = {
     submitting: false,
+    view: "login",
   };
 
-  let form;
-  let usernameInput;
-  let passwordInput;
-  let submitButton;
-  let alertBox;
-  let toggleButton;
+  let loginForm;
+  let loginUsername;
+  let loginPassword;
+  let loginSubmit;
+  let loginAlert;
+  let loginToggle;
+  let registerForm;
+  let registerNama;
+  let registerUsername;
+  let registerPassword;
+  let registerKonfirmasi;
+  let registerSubmit;
+  let registerAlert;
+  let registerToggle;
+  let switchButton;
+  let switchText;
+  let title;
+  let subtitle;
   let modePill;
 
   function cacheElements() {
-    form = document.getElementById("login-form");
-    usernameInput = document.getElementById("login-username");
-    passwordInput = document.getElementById("login-password");
-    submitButton = document.getElementById("login-submit");
-    alertBox = document.getElementById("login-alert");
-    toggleButton = document.getElementById("login-toggle-password");
+    loginForm = document.getElementById("login-form");
+    loginUsername = document.getElementById("login-username");
+    loginPassword = document.getElementById("login-password");
+    loginSubmit = document.getElementById("login-submit");
+    loginAlert = document.getElementById("login-alert");
+    loginToggle = document.getElementById("login-toggle-password");
+    registerForm = document.getElementById("register-form");
+    registerNama = document.getElementById("register-nama");
+    registerUsername = document.getElementById("register-username");
+    registerPassword = document.getElementById("register-password");
+    registerKonfirmasi = document.getElementById("register-konfirmasi_password");
+    registerSubmit = document.getElementById("register-submit");
+    registerAlert = document.getElementById("register-alert");
+    registerToggle = document.getElementById("register-toggle-password");
+    switchButton = document.getElementById("auth-switch");
+    switchText = document.getElementById("auth-switch-text");
+    title = document.getElementById("auth-title");
+    subtitle = document.getElementById("auth-subtitle");
     modePill = document.getElementById("login-mode");
-    demoPanel = document.getElementById("login-demo");
-    demoFillButton = document.getElementById("login-demo-fill");
   }
 
   function setModePill(info) {
@@ -49,7 +72,7 @@
       : "Backend tidak terdeteksi. Data dan akun disimpan di browser.";
   }
 
-  function clearFieldError(fieldName) {
+  function clearFieldError(form, fieldName) {
     if (!form) {
       return;
     }
@@ -67,53 +90,161 @@
     }
   }
 
-  function validateForm() {
-    const username = usernameInput ? usernameInput.value.trim() : "";
-    const password = passwordInput ? passwordInput.value : "";
+  function validateLogin() {
     let valid = true;
 
-    if (!username) {
-      window.UI.setFieldError(form, "username", "Username wajib diisi.");
+    if (!loginUsername || !loginUsername.value.trim()) {
+      window.UI.setFieldError(loginForm, "username", "Username wajib diisi.");
       valid = false;
     }
 
-    if (!password) {
-      window.UI.setFieldError(form, "password", "Password wajib diisi.");
+    if (!loginPassword || !loginPassword.value) {
+      window.UI.setFieldError(loginForm, "password", "Password wajib diisi.");
       valid = false;
     }
 
     return valid;
   }
 
-  function togglePasswordVisibility() {
-    if (!passwordInput || !toggleButton) {
+  function validateRegister() {
+    const nama = registerNama ? registerNama.value.trim() : "";
+    const username = registerUsername ? registerUsername.value.trim() : "";
+    const password = registerPassword ? registerPassword.value : "";
+    const konfirmasi = registerKonfirmasi ? registerKonfirmasi.value : "";
+    let valid = true;
+
+    if (!nama) {
+      window.UI.setFieldError(registerForm, "nama", "Nama lengkap wajib diisi.");
+      valid = false;
+    }
+
+    if (!username) {
+      window.UI.setFieldError(registerForm, "username", "Username wajib diisi.");
+      valid = false;
+    } else if (username.length < 3) {
+      window.UI.setFieldError(
+        registerForm,
+        "username",
+        "Username minimal 3 karakter.",
+      );
+      valid = false;
+    } else if (!/^[a-z0-9_.-]+$/i.test(username)) {
+      window.UI.setFieldError(
+        registerForm,
+        "username",
+        "Username hanya boleh huruf, angka, titik, garis bawah, atau tanda hubung.",
+      );
+      valid = false;
+    }
+
+    if (!password) {
+      window.UI.setFieldError(registerForm, "password", "Password wajib diisi.");
+      valid = false;
+    } else if (password.length < 8) {
+      window.UI.setFieldError(
+        registerForm,
+        "password",
+        "Password minimal 8 karakter.",
+      );
+      valid = false;
+    }
+
+    if (!konfirmasi) {
+      window.UI.setFieldError(
+        registerForm,
+        "konfirmasi_password",
+        "Konfirmasi password wajib diisi.",
+      );
+      valid = false;
+    } else if (konfirmasi !== password) {
+      window.UI.setFieldError(
+        registerForm,
+        "konfirmasi_password",
+        "Konfirmasi password tidak cocok.",
+      );
+      valid = false;
+    }
+
+    return valid;
+  }
+
+  function togglePasswordVisibility(button, input) {
+    if (!button || !input) {
       return;
     }
 
-    const show = passwordInput.type === "password";
-    passwordInput.type = show ? "text" : "password";
-    toggleButton.textContent = show ? "Sembunyikan" : "Lihat";
-    toggleButton.setAttribute("aria-pressed", show ? "true" : "false");
-    toggleButton.setAttribute(
+    const show = input.type === "password";
+    input.type = show ? "text" : "password";
+    button.textContent = show ? "Sembunyikan" : "Lihat";
+    button.setAttribute("aria-pressed", show ? "true" : "false");
+    button.setAttribute(
       "aria-label",
       show ? "Sembunyikan password" : "Tampilkan password",
     );
-    passwordInput.focus();
+    input.focus();
   }
 
-  async function handleSubmit(event) {
+  function redirectAfterAuth() {
+    const next = window.SiKandangAuth
+      ? window.SiKandangAuth.getNextTarget()
+      : "index.html";
+    window.location.replace(next || "index.html");
+  }
+
+  function setView(view) {
+    state.view = view;
+    const isRegister = view === "register";
+
+    if (loginForm) {
+      loginForm.classList.toggle("hidden", isRegister);
+    }
+    if (registerForm) {
+      registerForm.classList.toggle("hidden", !isRegister);
+    }
+    if (title) {
+      title.textContent = isRegister ? "Daftar peserta baru" : "Masuk ke akun";
+    }
+    if (subtitle) {
+      subtitle.textContent = isRegister
+        ? "Buat akun sendiri untuk mulai mencatat pakan dan panen telur."
+        : "Gunakan akun yang terdaftar untuk melanjutkan pencatatan pakan dan panen telur.";
+    }
+    if (switchText) {
+      switchText.textContent = isRegister
+        ? "Sudah punya akun?"
+        : "Belum punya akun?";
+    }
+    if (switchButton) {
+      switchButton.textContent = isRegister ? "Masuk" : "Daftar peserta";
+    }
+
+    if (isRegister) {
+      window.UI.clearFormErrors(registerForm);
+      if (registerNama) {
+        registerNama.focus();
+      }
+    } else {
+      window.UI.clearFormErrors(loginForm);
+      if (loginUsername) {
+        loginUsername.focus();
+      }
+    }
+  }
+
+  async function handleLoginSubmit(event) {
     event.preventDefault();
 
     if (state.submitting) {
       return;
     }
 
-    window.UI.clearFormErrors(form);
+    window.UI.clearFormErrors(loginForm);
 
-    if (!validateForm()) {
-      const target = usernameInput && !usernameInput.value.trim()
-        ? usernameInput
-        : passwordInput;
+    if (!validateLogin()) {
+      const target =
+        loginUsername && !loginUsername.value.trim()
+          ? loginUsername
+          : loginPassword;
       if (target) {
         target.focus();
       }
@@ -121,53 +252,104 @@
     }
 
     state.submitting = true;
-    window.UI.setButtonLoading(submitButton, true, "Memeriksa...");
+    window.UI.setButtonLoading(loginSubmit, true, "Memeriksa...");
 
     try {
-      const user = await window.SiKandangAPI.login(
-        usernameInput.value.trim(),
-        passwordInput.value,
+      await window.SiKandangAPI.login(
+        loginUsername.value.trim(),
+        loginPassword.value,
       );
-      const next = window.SiKandangAuth
-        ? window.SiKandangAuth.getNextTarget()
-        : "index.html";
-      window.location.replace(next || "index.html");
+      redirectAfterAuth();
       return;
     } catch (error) {
       state.submitting = false;
-      window.UI.setButtonLoading(submitButton, false);
-      window.UI.applyDataErrors(form, error);
+      window.UI.setButtonLoading(loginSubmit, false);
+      window.UI.applyDataErrors(loginForm, error);
       window.UI.showAlert(
-        alertBox,
+        loginAlert,
         (error && error.message) || "Login gagal. Silakan coba lagi.",
         "error",
       );
 
-      if (error && error.status === 401 && passwordInput) {
-        passwordInput.value = "";
-        passwordInput.focus();
+      if (error && error.status === 401 && loginPassword) {
+        loginPassword.value = "";
+        loginPassword.focus();
       }
     }
+  }
+
+  async function handleRegisterSubmit(event) {
+    event.preventDefault();
+
+    if (state.submitting) {
+      return;
+    }
+
+    window.UI.clearFormErrors(registerForm);
+
+    if (!validateRegister()) {
+      return;
+    }
+
+    state.submitting = true;
+    window.UI.setButtonLoading(registerSubmit, true, "Mendaftarkan...");
+
+    try {
+      await window.SiKandangAPI.register({
+        nama: registerNama.value.trim(),
+        username: registerUsername.value.trim(),
+        password: registerPassword.value,
+        konfirmasi_password: registerKonfirmasi.value,
+      });
+      redirectAfterAuth();
+      return;
+    } catch (error) {
+      state.submitting = false;
+      window.UI.setButtonLoading(registerSubmit, false);
+      window.UI.applyDataErrors(registerForm, error);
+      window.UI.showAlert(
+        registerAlert,
+        (error && error.message) || "Pendaftaran gagal. Silakan coba lagi.",
+        "error",
+      );
+    }
+  }
+
+  function bindForm(form, onSubmit) {
+    if (!form) {
+      return;
+    }
+
+    form.addEventListener("submit", onSubmit);
+
+    form.addEventListener("input", (event) => {
+      const name = event.target && event.target.name;
+      if (name) {
+        clearFieldError(form, name);
+      }
+    });
   }
 
   async function initLogin() {
     cacheElements();
 
-    if (!form || !usernameInput || !passwordInput || !submitButton) {
-      return;
+    bindForm(loginForm, handleLoginSubmit);
+    bindForm(registerForm, handleRegisterSubmit);
+
+    if (loginToggle) {
+      loginToggle.addEventListener("click", () =>
+        togglePasswordVisibility(loginToggle, loginPassword),
+      );
     }
-
-    form.addEventListener("submit", handleSubmit);
-
-    form.addEventListener("input", (event) => {
-      const name = event.target && event.target.name;
-      if (name) {
-        clearFieldError(name);
-      }
-    });
-
-    if (toggleButton) {
-      toggleButton.addEventListener("click", togglePasswordVisibility);
+    if (registerToggle) {
+      registerToggle.addEventListener("click", () =>
+        togglePasswordVisibility(registerToggle, registerPassword),
+      );
+    }
+    if (switchButton) {
+      switchButton.addEventListener("click", () =>
+        setView(state.view === "login" ? "register" : "login"),
+      );
     }
 
     if (window.SiKandangAPI) {
@@ -179,7 +361,11 @@
       }
     }
 
-    usernameInput.focus();
+    setView("login");
+
+    if (window.SiKandangLoader) {
+      window.SiKandangLoader.hide();
+    }
   }
 
   if (document.readyState === "loading") {

@@ -56,6 +56,59 @@ class AuthController
         Response::success($user, 'Login berhasil');
     }
 
+    public function register(): void
+    {
+        $body = $this->bacaBody();
+
+        $validator = Validator::make($body)
+            ->required('nama', 'Nama')
+            ->maxLength('nama', 'Nama', 100)
+            ->required('username', 'Username')
+            ->minLength('username', 'Username', 3)
+            ->maxLength('username', 'Username', 50)
+            ->regex(
+                'username',
+                'Username',
+                '/^[a-z0-9_.-]+$/i',
+                'Username hanya boleh huruf, angka, titik, garis bawah, atau tanda hubung'
+            )
+            ->required('password', 'Password')
+            ->minLength('password', 'Password', 8)
+            ->maxLength('password', 'Password', 200)
+            ->required('konfirmasi_password', 'Konfirmasi password');
+
+        if ($validator->fails()) {
+            Response::error('Validasi gagal', 400, $validator->errors());
+            return;
+        }
+
+        if ((string) $body['password'] !== (string) $body['konfirmasi_password']) {
+            Response::error('Validasi gagal', 400, [
+                'konfirmasi_password' => 'Konfirmasi password tidak cocok',
+            ]);
+            return;
+        }
+
+        try {
+            // Pendaftaran publik selalu membuat petugas, bukan admin.
+            $user = $this->users->create(
+                (string) $body['username'],
+                (string) $body['password'],
+                (string) $body['nama'],
+                'petugas'
+            );
+        } catch (UsernameSudahDipakaiException $e) {
+            Response::error('Validasi gagal', 422, [
+                'username' => 'Username sudah dipakai',
+            ]);
+            return;
+        }
+
+        Auth::login($user);
+
+        Response::success($user, 'Pendaftaran berhasil', 201);
+    }
+
     public function logout(): void
     {
         Auth::logout();

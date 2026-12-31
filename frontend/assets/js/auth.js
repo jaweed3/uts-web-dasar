@@ -182,19 +182,15 @@
     renderUser(null);
   }
 
-  async function initProtectedPage(api) {
+  // Halaman boleh dibaca tanpa login; tombol tulis yang memicu 401
+  // akan mengarahkan ke login lewat event sikandang:unauthorized.
+  async function initPublicPage(api) {
     let user = null;
 
     try {
       user = await api.me();
     } catch (error) {
       user = null;
-    }
-
-    if (!user) {
-      renderUser(null);
-      redirectToLogin();
-      return;
     }
 
     renderUser(user);
@@ -219,7 +215,7 @@
     if (isLoginPage()) {
       await initLoginPage(window.SiKandangAPI);
     } else if (document.body && document.body.dataset.page) {
-      await initProtectedPage(window.SiKandangAPI);
+      await initPublicPage(window.SiKandangAPI);
     }
   }
 

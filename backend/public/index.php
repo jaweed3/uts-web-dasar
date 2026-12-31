@@ -24,7 +24,7 @@ $riwayatController = new RiwayatStokController();
 $cuacaController   = new CuacaController();
 
 try {
-    // Rute publik: health check, login, logout, dan cek sesi.
+    // Rute publik: health check, auth (login/daftar/logout), dan cek sesi.
     if ($method === 'GET' && $path === '/health') {
         try {
             $sehat = Mongo::ping();
@@ -41,13 +41,15 @@ try {
         Response::success(['status' => 'ok', 'database' => 'ok']);
     } elseif ($method === 'POST' && $path === '/login') {
         $authController->login();
+    } elseif ($method === 'POST' && $path === '/register') {
+        $authController->register();
     } elseif ($method === 'POST' && $path === '/logout') {
         $authController->logout();
     } elseif ($method === 'GET' && $path === '/me') {
         $authController->me();
-    } elseif (in_array($path, ['/health', '/login', '/logout', '/me'], true)) {
+    } elseif (in_array($path, ['/health', '/login', '/register', '/logout', '/me'], true)) {
         Response::error('Endpoint tidak ditemukan', 404);
-    } elseif (!Auth::check()) {
+    } elseif ($method !== 'GET' && !Auth::check()) {
         Response::error('Silakan login terlebih dahulu', 401);
     } elseif ($method === 'GET' && $path === '/pakan') {
         $pakanController->index();

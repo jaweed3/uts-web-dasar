@@ -83,12 +83,34 @@ class Validator
         return $this;
     }
 
+    public function minLength(string $field, string $label, int $min): self
+    {
+        $value = $this->data[$field] ?? null;
+
+        if (is_string($value) && $value !== '' && mb_strlen($value) < $min) {
+            $this->errors[$field] = "$label minimal $min karakter";
+        }
+
+        return $this;
+    }
+
     public function maxLength(string $field, string $label, int $max): self
     {
         $value = $this->data[$field] ?? null;
 
         if (is_string($value) && mb_strlen($value) > $max) {
             $this->errors[$field] = "$label maksimal $max karakter";
+        }
+
+        return $this;
+    }
+
+    public function regex(string $field, string $label, string $pattern, string $pesan): self
+    {
+        $value = $this->data[$field] ?? null;
+
+        if (is_string($value) && $value !== '' && preg_match($pattern, $value) !== 1) {
+            $this->errors[$field] = $pesan;
         }
 
         return $this;

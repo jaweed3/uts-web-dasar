@@ -390,6 +390,9 @@
       renderErrorState(message);
     } finally {
       state.loading = false;
+      if (window.SiKandangLoader) {
+        window.SiKandangLoader.hide();
+      }
     }
   }
 

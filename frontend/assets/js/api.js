@@ -528,6 +528,7 @@
       if (
         response.status === 401 &&
         path !== "/login" &&
+        path !== "/register" &&
         path !== "/logout" &&
         path !== "/me"
       ) {
@@ -717,6 +718,73 @@
           ? "Administrator (Demo)"
           : nama.charAt(0).toUpperCase() + nama.slice(1),
       role: usernameDemo === "admin" ? "admin" : "petugas",
+    };
+
+    setDemoUser(user);
+    return user;
+  }
+
+  async function register(input) {
+    await init();
+
+    const nama = String(input && input.nama ? input.nama : "").trim();
+    const username = String(input && input.username ? input.username : "").trim();
+    const password = String(input && input.password ? input.password : "");
+    const konfirmasi = String(
+      input && input.konfirmasi_password ? input.konfirmasi_password : "",
+    );
+    const errors = {};
+
+    if (!nama) {
+      errors.nama = "Nama wajib diisi.";
+    }
+    if (!username) {
+      errors.username = "Username wajib diisi.";
+    } else if (username.length < 3) {
+      errors.username = "Username minimal 3 karakter.";
+    } else if (!/^[a-z0-9_.-]+$/i.test(username)) {
+      errors.username =
+        "Username hanya boleh huruf, angka, titik, garis bawah, atau tanda hubung.";
+    }
+    if (!password) {
+      errors.password = "Password wajib diisi.";
+    } else if (password.length < 8) {
+      errors.password = "Password minimal 8 karakter.";
+    }
+    if (!konfirmasi) {
+      errors.konfirmasi_password = "Konfirmasi password wajib diisi.";
+    } else if (konfirmasi !== password) {
+      errors.konfirmasi_password = "Konfirmasi password tidak cocok.";
+    }
+
+    if (Object.keys(errors).length) {
+      throw new DataError("Periksa data pendaftaran.", 422, errors);
+    }
+
+    if (mode === "api") {
+      const payload = await apiRequest("/register", {
+        method: "POST",
+        body: { nama, username, password, konfirmasi_password: konfirmasi },
+      });
+      return normalizeUser(payload && payload.data);
+    }
+
+    await pause(DEMO_DELAY_MS);
+
+    const usernameDemo = username.toLowerCase();
+    const aktif = getDemoUser();
+
+    if (aktif && aktif.username === usernameDemo) {
+      throw new DataError("Periksa data pendaftaran.", 422, {
+        username: "Username sudah dipakai.",
+      });
+    }
+
+    const user = {
+      id_user: 2,
+      username: usernameDemo,
+      nama,
+      role: "petugas",
     };
 
     setDemoUser(user);
@@ -1265,6 +1333,7 @@
     getInfo,
     me,
     login,
+    register,
     logout,
     getPakan,
     addPakan,
