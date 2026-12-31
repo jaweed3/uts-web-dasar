@@ -1,0 +1,8 @@
+[Unit]
+Description=SiKandang healthcare request (jaga PHP + MongoDB tetap hangat)
+After=sikandang-web.service
+Wants=sikandang-web.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/curl --silent --show-error --fail --max-time 20 http://127.0.0.1:8080/sikandang/api/health

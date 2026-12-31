@@ -686,13 +686,20 @@
 
     if (!nama) {
       errors.username = "Username wajib diisi.";
+    } else if (nama.length < 3) {
+      errors.username = "Username minimal 3 karakter.";
+    } else if (!/^[a-z0-9_.-]+$/i.test(nama)) {
+      errors.username =
+        "Username hanya boleh huruf, angka, titik, garis bawah, atau tanda hubung.";
     }
     if (!rahasia) {
       errors.password = "Password wajib diisi.";
+    } else if (rahasia.length < 8) {
+      errors.password = "Password minimal 8 karakter.";
     }
 
     if (Object.keys(errors).length) {
-      throw new DataError("Username dan password wajib diisi.", 422, errors);
+      throw new DataError("Periksa username dan password.", 422, errors);
     }
 
     if (mode === "api") {
@@ -710,13 +717,13 @@
     if (nama.length < 3) {
       demoErrors.username = "Username minimal 3 karakter.";
     }
-    if (rahasia.length < 4) {
-      demoErrors.password = "Password minimal 4 karakter.";
+    if (rahasia.length < 8) {
+      demoErrors.password = "Password minimal 8 karakter.";
     }
 
     if (Object.keys(demoErrors).length) {
       throw new DataError(
-        "Username minimal 3 karakter dan password minimal 4 karakter.",
+        "Username minimal 3 karakter dan password minimal 8 karakter.",
         422,
         demoErrors,
       );
@@ -840,15 +847,32 @@
     );
   }
 
+  function validateNamaPakan(value) {
+    const nama = validateText(value, "Nama pakan", 100);
+
+    if (!/^[A-Za-z0-9 ._()-]+$/.test(nama)) {
+      const message =
+        "Nama pakan hanya boleh huruf, angka, spasi, titik, garis bawah, tanda hubung, atau kurung.";
+      throw new DataError(message, 422, { nama_pakan: message });
+    }
+
+    return nama;
+  }
+
   async function addPakan(input) {
     await init();
-    const nama = validateText(input.nama_pakan, "Nama pakan", 100);
+    const nama = validateNamaPakan(input.nama_pakan);
     const stok = toNumber(input.stok_kg);
 
     if (!Number.isFinite(stok) || stok < 0) {
       throw new DataError("Stok awal harus berupa angka 0 atau lebih.", 422, {
         stok_kg: "Stok awal harus berupa angka 0 atau lebih.",
       });
+    }
+
+    if (stok > 100000) {
+      const message = "Stok awal maksimal 100000 kg.";
+      throw new DataError(message, 422, { stok_kg: message });
     }
 
     if (mode === "api") {
@@ -899,7 +923,7 @@
 
   async function updatePakan(id, input) {
     await init();
-    const nama = validateText(input.nama_pakan, "Nama pakan", 100);
+    const nama = validateNamaPakan(input.nama_pakan);
 
     if (mode === "api") {
       const payload = await apiRequest(`/pakan/${id}`, {
@@ -960,6 +984,11 @@
       throw new DataError("Penambahan stok harus lebih dari 0 kg.", 422, {
         stok_kg: "Penambahan stok harus lebih dari 0 kg.",
       });
+    }
+
+    if (tambahan > 100000) {
+      const message = "Penambahan stok maksimal 100000 kg.";
+      throw new DataError(message, 422, { stok_kg: message });
     }
 
     if (mode === "api") {
@@ -1051,6 +1080,13 @@
 
   function validateCatatanInput(input, store, current) {
     const kandang = validateText(input.kandang, "Kandang", 50);
+
+    if (!/^[A-Za-z0-9 ._-]+$/.test(kandang)) {
+      const message =
+        "Kandang hanya boleh huruf, angka, spasi, titik, garis bawah, atau tanda hubung.";
+      throw new DataError(message, 422, { kandang: message });
+    }
+
     const idPakan = Number(input.id_pakan);
     const pakan = findPakan(store, idPakan);
     const jumlahPakan = toNumber(input.jumlah_pakan_kg);
@@ -1070,6 +1106,11 @@
       });
     }
 
+    if (jumlahPakan > 10000) {
+      const message = "Jumlah pakan maksimal 10000 kg.";
+      throw new DataError(message, 422, { jumlah_pakan_kg: message });
+    }
+
     if (
       !Number.isFinite(jumlahTelur) ||
       jumlahTelur < 0 ||
@@ -1085,10 +1126,20 @@
       );
     }
 
+    if (jumlahTelur > 100000) {
+      const message = "Jumlah telur maksimal 100000 butir.";
+      throw new DataError(message, 422, { jumlah_telur: message });
+    }
+
     if (!Number.isFinite(beratTelur) || beratTelur < 0) {
       throw new DataError("Berat telur harus berupa angka 0 atau lebih.", 422, {
         berat_telur_kg: "Berat telur harus berupa angka 0 atau lebih.",
       });
+    }
+
+    if (beratTelur > 1000) {
+      const message = "Berat telur maksimal 1000 kg.";
+      throw new DataError(message, 422, { berat_telur_kg: message });
     }
 
     if (!/^\d{4}-\d{2}-\d{2}$/.test(tanggal)) {

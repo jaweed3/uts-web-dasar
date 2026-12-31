@@ -7,6 +7,8 @@ Requires=sikandang-mongo.service
 WorkingDirectory=/home/wedjaw/uts-web-dasar
 Environment=MONGO_URI=mongodb://127.0.0.1:27017
 Environment=MONGO_DB=sikandang
+# 4 worker supaya request statis/API tidak saling antre saat cold-start.
+Environment=PHP_CLI_SERVER_WORKERS=4
 ExecStart=/home/wedjaw/opt/bin/php -S 127.0.0.1:8080 -t frontend deploy/router.php
 Restart=on-failure
 RestartSec=3

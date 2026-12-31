@@ -96,7 +96,10 @@
   overlay.className = "sikandang-loader";
   overlay.setAttribute("role", "status");
   overlay.setAttribute("aria-live", "polite");
-  overlay.setAttribute("aria-label", "Memuat data...");
+  overlay.setAttribute(
+    "aria-label",
+    "Memuat data, klik atau tekan tombol apa saja untuk melewati",
+  );
   overlay.innerHTML =
     '<canvas id="sikandang-loader-canvas" width="' +
     W +
@@ -277,6 +280,10 @@
     hideScheduled = true;
     window.setTimeout(removeOverlay, EXTRA_LOADING_MS);
   }
+
+  // Klik atau tekan tombol apa pun untuk melewati loading (klik tidak ditelan).
+  overlay.addEventListener("pointerdown", removeOverlay);
+  window.addEventListener("keydown", removeOverlay, { once: true });
 
   // Pengaman kalau sebuah halaman lupa memanggil hide().
   window.setTimeout(removeOverlay, 12000);

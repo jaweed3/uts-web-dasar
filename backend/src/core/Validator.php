@@ -26,7 +26,7 @@ class Validator
         return $this;
     }
 
-    public function integer(string $field, string $label, ?int $min = null): self
+    public function integer(string $field, string $label, ?int $min = null, ?int $max = null): self
     {
         $value = $this->data[$field] ?? null;
 
@@ -43,10 +43,14 @@ class Validator
             $this->errors[$field] = "$label minimal $min";
         }
 
+        if ($max !== null && (int)$value > $max) {
+            $this->errors[$field] = "$label maksimal $max";
+        }
+
         return $this;
     }
 
-    public function number(string $field, string $label, ?float $min = null): self
+    public function number(string $field, string $label, ?float $min = null, ?float $max = null): self
     {
         $value = $this->data[$field] ?? null;
 
@@ -59,8 +63,19 @@ class Validator
             return $this;
         }
 
-        if ($min !== null && (float)$value < $min) {
+        $angka = (float)$value;
+
+        if (!is_finite($angka)) {
+            $this->errors[$field] = "$label harus berupa angka yang wajar";
+            return $this;
+        }
+
+        if ($min !== null && $angka < $min) {
             $this->errors[$field] = "$label minimal $min";
+        }
+
+        if ($max !== null && $angka > $max) {
+            $this->errors[$field] = "$label maksimal $max";
         }
 
         return $this;

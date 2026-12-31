@@ -26,8 +26,14 @@ class PakanController
         $validator = Validator::make($body)
             ->required('nama_pakan', 'Nama pakan')
             ->maxLength('nama_pakan', 'Nama pakan', 100)
+            ->regex(
+                'nama_pakan',
+                'Nama pakan',
+                '/^[A-Za-z0-9 ._()-]+$/u',
+                'Nama pakan hanya boleh huruf, angka, spasi, titik, garis bawah, tanda hubung, atau kurung'
+            )
             ->required('stok_kg', 'Stok awal')
-            ->number('stok_kg', 'Stok awal', 0);
+            ->number('stok_kg', 'Stok awal', 0, 100000);
 
         if ($validator->fails()) {
             Response::error('Validasi gagal', 400, $validator->errors());
@@ -91,6 +97,13 @@ class PakanController
                 Response::error('Validasi gagal', 400, ['nama_pakan' => 'Nama pakan maksimal 100 karakter']);
                 return;
             }
+
+            if (preg_match('/^[A-Za-z0-9 ._()-]+$/u', $namaPakan) !== 1) {
+                Response::error('Validasi gagal', 400, [
+                    'nama_pakan' => 'Nama pakan hanya boleh huruf, angka, spasi, titik, garis bawah, tanda hubung, atau kurung',
+                ]);
+                return;
+            }
         }
 
         $tambahStok = null;
@@ -103,8 +116,18 @@ class PakanController
 
             $tambahStok = (float) $body['stok_kg'];
 
+            if (!is_finite($tambahStok)) {
+                Response::error('Validasi gagal', 400, ['stok_kg' => 'Stok harus berupa angka yang wajar']);
+                return;
+            }
+
             if ($tambahStok <= 0) {
                 Response::error('Validasi gagal', 400, ['stok_kg' => 'Penambahan stok harus lebih dari 0']);
+                return;
+            }
+
+            if ($tambahStok > 100000) {
+                Response::error('Validasi gagal', 400, ['stok_kg' => 'Penambahan stok maksimal 100000']);
                 return;
             }
         }

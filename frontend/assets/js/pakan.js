@@ -12,6 +12,7 @@
     loading: false,
     selected: null,
     deleting: null,
+    draftDialogChecked: false,
   };
 
   let sourcePill;
@@ -41,6 +42,37 @@
   let hapusPakanName;
   let hapusAlert;
   let deleteSubmit;
+
+  const NAMA_PAKAN_PATTERN = /^[A-Za-z0-9 ._()-]+$/;
+
+  function isLoggedIn() {
+    return Boolean(
+      window.SiKandangAuth &&
+        typeof window.SiKandangAuth.isLoggedIn === "function" &&
+        window.SiKandangAuth.isLoggedIn(),
+    );
+  }
+
+  async function waitForAuth() {
+    if (window.SiKandangAuth && window.SiKandangAuth.ready) {
+      try {
+        await window.SiKandangAuth.ready;
+      } catch (error) {}
+    }
+  }
+
+  function ensureLoggedIn(message) {
+    if (isLoggedIn()) {
+      return true;
+    }
+    if (
+      window.SiKandangAuth &&
+      typeof window.SiKandangAuth.requireLogin === "function"
+    ) {
+      window.SiKandangAuth.requireLogin(message);
+    }
+    return false;
+  }
 
   function cacheElements() {
     sourcePill = document.getElementById("data-source");
@@ -174,11 +206,15 @@
     }
 
     if (!state.items.length) {
+      const guest = !isLoggedIn();
       tableBody.innerHTML = UI.tableEmptyRow(6, {
         title: "Belum ada pakan",
-        text: "Tambahkan jenis pakan pertama supaya stok dan catatan harian bisa dikelola.",
-        action:
-          '<button type="button" data-empty-add class="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-brand-700 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-brand-800">Tambah pakan</button>',
+        text: guest
+          ? "Masuk untuk melihat dan mengelola data pakan peternakanmu."
+          : "Tambahkan jenis pakan pertama supaya stok dan catatan harian bisa dikelola.",
+        action: guest
+          ? '<a href="login.html?next=pakan.html" class="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-brand-700 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-brand-800">Masuk sekarang</a>'
+          : '<button type="button" data-empty-add class="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-brand-700 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-brand-800">Tambah pakan</button>',
       });
       if (countElement) {
         countElement.textContent = "0 jenis pakan";
@@ -236,13 +272,16 @@
     setLoadingState();
 
     try {
+      await waitForAuth();
       const info = await window.SiKandangAPI.init();
-      UI.setSourcePill(sourcePill, info);
       state.items = await window.SiKandangAPI.getPakan();
+      UI.setSourcePill(sourcePill, info);
       renderTable();
+      restoreDraftDialog();
     } catch (error) {
       const message =
         error && error.message ? error.message : "Gagal memuat data pakan.";
+      UI.setSourcePillError(sourcePill, message);
       showLoadError(message);
 
       if (tableBody) {
@@ -260,6 +299,9 @@
   }
 
   function openAddDialog() {
+    if (!ensureLoggedIn("Masuk dulu untuk mengelola pakan.")) {
+      return;
+    }
     pakanForm.reset();
     UI.clearFormErrors(pakanForm);
     pakanForm.elements.id_pakan.value = "";
@@ -272,7 +314,38 @@
     setTimeout(() => pakanForm.elements.nama_pakan.focus(), 60);
   }
 
+  // Kalau isian dialog Tambah Pakan dipulihkan dari draft setelah login ulang,
+  // buka dialognya lagi supaya pengguna langsung melihat isiannya.
+  function restoreDraftDialog() {
+    if (state.draftDialogChecked) {
+      return;
+    }
+    state.draftDialogChecked = true;
+
+    if (!pakanForm || !pakanDialog || pakanDialog.open || !isLoggedIn()) {
+      return;
+    }
+
+    const nama = pakanForm.elements.nama_pakan.value.trim();
+    if (!nama) {
+      return;
+    }
+
+    pakanForm.elements.id_pakan.value = "";
+    UI.clearFormErrors(pakanForm);
+    pakanDialogTitle.textContent = "Tambah Pakan";
+    pakanDialogSubtitle.textContent =
+      "Daftarkan jenis pakan baru beserta stok awalnya.";
+    pakanStockField.classList.remove("hidden");
+    pakanEditNote.classList.add("hidden");
+    UI.openDialog(pakanDialog, addButton);
+    setTimeout(() => pakanForm.elements.nama_pakan.focus(), 60);
+  }
+
   function openEditDialog(item) {
+    if (!ensureLoggedIn("Masuk dulu untuk mengelola pakan.")) {
+      return;
+    }
     UI.clearFormErrors(pakanForm);
     pakanForm.elements.id_pakan.value = item.id_pakan;
     pakanForm.elements.nama_pakan.value = item.nama_pakan;
@@ -288,6 +361,9 @@
   }
 
   function openStockDialog(item) {
+    if (!ensureLoggedIn("Masuk dulu untuk mengelola pakan.")) {
+      return;
+    }
     stokForm.reset();
     UI.clearFormErrors(stokForm);
     stokForm.elements.id_pakan.value = item.id_pakan;
@@ -299,6 +375,9 @@
   }
 
   function openDeleteDialog(item) {
+    if (!ensureLoggedIn("Masuk dulu untuk mengelola pakan.")) {
+      return;
+    }
     if (hapusAlert) {
       hapusAlert.hidden = true;
       hapusAlert.textContent = "";
@@ -322,6 +401,11 @@
 
   async function handlePakanSubmit(event) {
     event.preventDefault();
+
+    if (!ensureLoggedIn("Masuk dulu untuk mengelola pakan.")) {
+      return;
+    }
+
     UI.clearFormErrors(pakanForm);
 
     const id = pakanForm.elements.id_pakan.value;
@@ -333,18 +417,40 @@
     if (!nama) {
       UI.setFieldError(pakanForm, "nama_pakan", "Nama pakan wajib diisi.");
       valid = false;
+    } else if (nama.length > 100) {
+      UI.setFieldError(
+        pakanForm,
+        "nama_pakan",
+        "Nama pakan maksimal 100 karakter.",
+      );
+      valid = false;
+    } else if (!NAMA_PAKAN_PATTERN.test(nama)) {
+      UI.setFieldError(
+        pakanForm,
+        "nama_pakan",
+        "Nama pakan hanya boleh huruf, angka, spasi, titik, garis bawah, tanda hubung, atau kurung.",
+      );
+      valid = false;
     }
 
-    if (!isEdit) {
-      if (stokValue !== "" && Number(stokValue) < 0) {
+    if (!isEdit && stokValue !== "") {
+      const stok = Number(stokValue);
+      if (!Number.isFinite(stok)) {
+        UI.setFieldError(pakanForm, "stok_kg", "Stok awal harus berupa angka.");
+        valid = false;
+      } else if (stok < 0) {
         UI.setFieldError(
           pakanForm,
           "stok_kg",
           "Stok awal tidak boleh negatif.",
         );
         valid = false;
-      } else if (stokValue !== "" && !Number.isFinite(Number(stokValue))) {
-        UI.setFieldError(pakanForm, "stok_kg", "Stok awal harus berupa angka.");
+      } else if (stok > 100000) {
+        UI.setFieldError(
+          pakanForm,
+          "stok_kg",
+          "Stok awal maksimal 100000 kg.",
+        );
         valid = false;
       }
     }
@@ -384,6 +490,11 @@
 
   async function handleStokSubmit(event) {
     event.preventDefault();
+
+    if (!ensureLoggedIn("Masuk dulu untuk mengelola pakan.")) {
+      return;
+    }
+
     UI.clearFormErrors(stokForm);
 
     const id = stokForm.elements.id_pakan.value;
@@ -395,6 +506,15 @@
         stokForm,
         "jumlah",
         "Jumlah tambahan harus lebih dari 0 kg.",
+      );
+      return;
+    }
+
+    if (jumlah > 100000) {
+      UI.setFieldError(
+        stokForm,
+        "jumlah",
+        "Jumlah tambahan maksimal 100000 kg.",
       );
       return;
     }
@@ -421,6 +541,10 @@
 
   async function handleDelete() {
     if (!state.deleting) {
+      return;
+    }
+
+    if (!ensureLoggedIn("Masuk dulu untuk mengelola pakan.")) {
       return;
     }
 
@@ -538,8 +662,18 @@
     }
 
     document.addEventListener("click", (event) => {
-      if (event.target.closest("[data-retry-load]")) {
-        load();
+      const retryButton = event.target.closest("[data-retry-load]");
+      if (retryButton) {
+        if (state.loading) {
+          UI.toast("Data masih dimuat, tunggu sebentar.", "info");
+          return;
+        }
+        UI.setButtonLoading(retryButton, true, "Memuat...");
+        load().finally(() => {
+          if (retryButton.isConnected) {
+            UI.setButtonLoading(retryButton, false);
+          }
+        });
       }
     });
   }

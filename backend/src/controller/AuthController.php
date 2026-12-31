@@ -31,8 +31,16 @@ class AuthController
 
         $validator = Validator::make($body)
             ->required('username', 'Username')
+            ->minLength('username', 'Username', 3)
             ->maxLength('username', 'Username', 50)
+            ->regex(
+                'username',
+                'Username',
+                '/^[a-z0-9_.-]+$/i',
+                'Username hanya boleh huruf, angka, titik, garis bawah, atau tanda hubung'
+            )
             ->required('password', 'Password')
+            ->minLength('password', 'Password', 8)
             ->maxLength('password', 'Password', 200);
 
         if ($validator->fails()) {

@@ -497,6 +497,16 @@ dialog.modal[open] {
   }
 }
 
+/* Kontrol khusus pengguna login / tamu. */
+html:not([data-auth]) [data-auth-only],
+html:not([data-auth]) [data-guest-only],
+html[data-auth="pending"] [data-auth-only],
+html[data-auth="pending"] [data-guest-only],
+html[data-auth="guest"] [data-auth-only],
+html[data-auth="user"] [data-guest-only] {
+  display: none !important;
+}
+
 /* Halaman loading kosong penuh: hanya ayam pixel jalan & bertelur di tengah. */
 .sikandang-loader {
   position: fixed;

@@ -91,15 +91,38 @@
   }
 
   function validateLogin() {
+    const username = loginUsername ? loginUsername.value.trim() : "";
+    const password = loginPassword ? loginPassword.value : "";
     let valid = true;
 
-    if (!loginUsername || !loginUsername.value.trim()) {
+    if (!username) {
       window.UI.setFieldError(loginForm, "username", "Username wajib diisi.");
+      valid = false;
+    } else if (username.length < 3) {
+      window.UI.setFieldError(
+        loginForm,
+        "username",
+        "Username minimal 3 karakter.",
+      );
+      valid = false;
+    } else if (!/^[a-z0-9_.-]+$/i.test(username)) {
+      window.UI.setFieldError(
+        loginForm,
+        "username",
+        "Username hanya boleh huruf, angka, titik, garis bawah, atau tanda hubung.",
+      );
       valid = false;
     }
 
-    if (!loginPassword || !loginPassword.value) {
+    if (!password) {
       window.UI.setFieldError(loginForm, "password", "Password wajib diisi.");
+      valid = false;
+    } else if (password.length < 8) {
+      window.UI.setFieldError(
+        loginForm,
+        "password",
+        "Password minimal 8 karakter.",
+      );
       valid = false;
     }
 
@@ -330,7 +353,39 @@
     });
   }
 
-  async function initLogin() {
+  function showEntryFlash() {
+    const params = new URLSearchParams(window.location.search);
+    const reason = params.get("reason");
+    let flash =
+      window.SiKandangAuth && typeof window.SiKandangAuth.consumeFlash === "function"
+        ? window.SiKandangAuth.consumeFlash()
+        : null;
+
+    if (!flash && reason === "expired") {
+      flash = {
+        message:
+          "Sesi kamu sudah berakhir. Silakan masuk lagi untuk melanjutkan.",
+        tone: "info",
+      };
+    } else if (!flash && reason === "login") {
+      flash = {
+        message: "Masuk dulu untuk melanjutkan.",
+        tone: "info",
+      };
+    }
+
+    if (flash && loginAlert) {
+      window.UI.showAlert(loginAlert, flash.message, flash.tone || "info");
+    }
+  }
+
+  function initLogin() {
+    // Loading tidak boleh menunggu pengecekan API: kalau backend lambat,
+    // form login tetap langsung bisa dipakai.
+    if (window.SiKandangLoader) {
+      window.SiKandangLoader.hide();
+    }
+
     cacheElements();
 
     bindForm(loginForm, handleLoginSubmit);
@@ -352,19 +407,13 @@
       );
     }
 
-    if (window.SiKandangAPI) {
-      try {
-        const info = await window.SiKandangAPI.init();
-        setModePill(info);
-      } catch (error) {
-        setModePill({ mode: "demo" });
-      }
-    }
-
     setView("login");
+    showEntryFlash();
 
-    if (window.SiKandangLoader) {
-      window.SiKandangLoader.hide();
+    if (window.SiKandangAPI) {
+      window.SiKandangAPI.init()
+        .then((info) => setModePill(info))
+        .catch(() => setModePill({ mode: "demo" }));
     }
   }
 

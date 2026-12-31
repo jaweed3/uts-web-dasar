@@ -30,6 +30,22 @@
     return items.reduce((total, item) => total + (Number(item[field]) || 0), 0);
   }
 
+  function isLoggedIn() {
+    return Boolean(
+      window.SiKandangAuth &&
+        typeof window.SiKandangAuth.isLoggedIn === "function" &&
+        window.SiKandangAuth.isLoggedIn(),
+    );
+  }
+
+  async function waitForAuth() {
+    if (window.SiKandangAuth && window.SiKandangAuth.ready) {
+      try {
+        await window.SiKandangAuth.ready;
+      } catch (error) {}
+    }
+  }
+
   function sessionLabel() {
     const hour = new Date().getHours();
     if (hour < 11) return "Pagi";
@@ -86,19 +102,36 @@
   function renderHero(pakan, catatan) {
     const latest = catatan[0];
 
+    const kandang = document.querySelector("[data-hero-kandang]");
+    const detail = document.querySelector("[data-hero-detail]");
+    const date = document.querySelector("[data-hero-date]");
+    const stockLabel = document.querySelector("[data-hero-stock-label]");
+    const stockValue = document.querySelector("[data-hero-stock]");
+
     if (!latest) {
+      if (kandang) {
+        kandang.textContent = "Belum ada catatan";
+      }
+      if (detail) {
+        detail.textContent = isLoggedIn()
+          ? "Mulai catat pakan & panen pertama"
+          : "Masuk untuk melihat data terbaru";
+      }
+      if (date) {
+        date.textContent = "—";
+      }
+      if (stockLabel) {
+        stockLabel.textContent = "Stok pakan";
+      }
+      if (stockValue) {
+        stockValue.textContent = UI.formatNumber(sum(pakan, "stok_kg"));
+      }
       return;
     }
 
     const pakanTerpakai =
       pakan.find((item) => Number(item.id_pakan) === Number(latest.id_pakan)) ||
       null;
-
-    const kandang = document.querySelector("[data-hero-kandang]");
-    const detail = document.querySelector("[data-hero-detail]");
-    const date = document.querySelector("[data-hero-date]");
-    const stockLabel = document.querySelector("[data-hero-stock-label]");
-    const stockValue = document.querySelector("[data-hero-stock]");
 
     if (kandang) {
       kandang.textContent = `Kandang ${latest.kandang} — ${sessionLabel()}`;
@@ -169,13 +202,17 @@
     }
 
     if (!pakan.length) {
+      const guest = !isLoggedIn();
       stockGrid.innerHTML = `
         <div class="rounded-2xl border border-dashed border-[#d5e0d3] bg-white md:col-span-3">
           ${UI.emptyState({
             title: "Belum ada data pakan",
-            text: "Tambahkan jenis pakan terlebih dahulu supaya stok bisa dipantau dari beranda.",
-            action:
-              '<a href="pakan.html" class="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-brand-700 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-brand-800">Tambah pakan</a>',
+            text: guest
+              ? "Masuk untuk melihat dan mengelola stok pakan peternakanmu."
+              : "Tambahkan jenis pakan terlebih dahulu supaya stok bisa dipantau dari beranda.",
+            action: guest
+              ? '<a href="login.html?next=index.html" class="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-brand-700 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-brand-800">Masuk sekarang</a>'
+              : '<a href="pakan.html" class="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-brand-700 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-brand-800">Tambah pakan</a>',
           })}
         </div>
       `;
@@ -191,11 +228,15 @@
     }
 
     if (!catatan.length) {
+      const guest = !isLoggedIn();
       latestBody.innerHTML = UI.tableEmptyRow(6, {
         title: "Belum ada catatan harian",
-        text: "Catat pemberian pakan dan panen telur pertama untuk kandangmu.",
-        action:
-          '<a href="catatan-harian.html" class="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-brand-700 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-brand-800">Buat catatan</a>',
+        text: guest
+          ? "Masuk untuk melihat catatan pemberian pakan dan panen telur."
+          : "Catat pemberian pakan dan panen telur pertama untuk kandangmu.",
+        action: guest
+          ? '<a href="login.html?next=index.html" class="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-brand-700 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-brand-800">Masuk sekarang</a>'
+          : '<a href="catatan-harian.html" class="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-brand-700 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-brand-800">Buat catatan</a>',
       });
       return;
     }
@@ -270,8 +311,11 @@
     }
 
     if (!cuaca) {
-      cuacaCard.innerHTML =
-        '<p class="text-xs font-medium text-[#74857a]">Masuk terlebih dahulu untuk melihat data cuaca.</p>';
+      cuacaCard.innerHTML = `<p class="text-xs font-medium text-[#74857a]">${
+        isLoggedIn()
+          ? "Data cuaca belum tersedia saat ini."
+          : "Masuk terlebih dahulu untuk melihat data cuaca."
+      }</p>`;
       return;
     }
 
@@ -367,14 +411,16 @@
     hideLoadError();
 
     try {
+      await waitForAuth();
       const info = await window.SiKandangAPI.init();
-      UI.setSourcePill(sourcePill, info);
-      maybeShowDemoNotice(info);
 
       const [pakan, catatan] = await Promise.all([
         window.SiKandangAPI.getPakan(),
         window.SiKandangAPI.getCatatan(),
       ]);
+
+      UI.setSourcePill(sourcePill, info);
+      maybeShowDemoNotice(info);
 
       renderStats(pakan, catatan);
       renderStok(pakan);
@@ -386,6 +432,7 @@
         error && error.message
           ? error.message
           : "Terjadi kesalahan saat memuat data.";
+      UI.setSourcePillError(sourcePill, message);
       showLoadError(message);
       renderErrorState(message);
     } finally {
@@ -405,8 +452,18 @@
     }
 
     document.addEventListener("click", (event) => {
-      if (event.target.closest("[data-retry-load]")) {
-        load();
+      const retryButton = event.target.closest("[data-retry-load]");
+      if (retryButton) {
+        if (state.loading) {
+          UI.toast("Data masih dimuat, tunggu sebentar.", "info");
+          return;
+        }
+        UI.setButtonLoading(retryButton, true, "Memuat...");
+        load().finally(() => {
+          if (retryButton.isConnected) {
+            UI.setButtonLoading(retryButton, false);
+          }
+        });
       }
       if (event.target.closest("[data-retry-cuaca]")) {
         loadCuaca();

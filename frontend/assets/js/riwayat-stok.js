@@ -34,6 +34,35 @@
   let statTerpakai;
   let statMasuk;
 
+  function isLoggedIn() {
+    return Boolean(
+      window.SiKandangAuth &&
+        typeof window.SiKandangAuth.isLoggedIn === "function" &&
+        window.SiKandangAuth.isLoggedIn(),
+    );
+  }
+
+  async function waitForAuth() {
+    if (window.SiKandangAuth && window.SiKandangAuth.ready) {
+      try {
+        await window.SiKandangAuth.ready;
+      } catch (error) {}
+    }
+  }
+
+  function ensureLoggedIn(message) {
+    if (isLoggedIn()) {
+      return true;
+    }
+    if (
+      window.SiKandangAuth &&
+      typeof window.SiKandangAuth.requireLogin === "function"
+    ) {
+      window.SiKandangAuth.requireLogin(message);
+    }
+    return false;
+  }
+
   function cacheElements() {
     sourcePill = document.getElementById("data-source");
     loadAlert = document.getElementById("load-alert");
@@ -259,18 +288,29 @@
           : `${items.length} dari ${state.items.length} mutasi`;
     }
 
-    renderStats(items);
+    renderStats(state.items);
     renderPager(items);
 
     if (!items.length) {
       const filterActive = state.search.trim() !== "" || state.filter !== "all";
 
-      tableBody.innerHTML = filterActive
+      if (filterActive) {
+        tableBody.innerHTML = UI.tableEmptyRow(6, {
+          title: "Tidak ada hasil",
+          text: "Coba kata kunci lain atau ubah filter pakan.",
+          action:
+            '<button type="button" data-clear-filter class="mt-4 inline-flex items-center gap-1.5 rounded-lg border border-[#d5e0d3] bg-white px-3.5 py-2 text-xs font-bold text-[#1c2a22] transition hover:bg-[#f3f6ef]">Bersihkan filter</button>',
+        });
+        return;
+      }
+
+      const guest = !isLoggedIn();
+      tableBody.innerHTML = guest
         ? UI.tableEmptyRow(6, {
-            title: "Tidak ada hasil",
-            text: "Coba kata kunci lain atau ubah filter pakan.",
+            title: "Belum ada mutasi stok",
+            text: "Masuk untuk melihat riwayat perubahan stok pakan.",
             action:
-              '<button type="button" data-clear-filter class="mt-4 inline-flex items-center gap-1.5 rounded-lg border border-[#d5e0d3] bg-white px-3.5 py-2 text-xs font-bold text-[#1c2a22] transition hover:bg-[#f3f6ef]">Bersihkan filter</button>',
+              '<a href="login.html?next=riwayat-stok.html" class="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-brand-700 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-brand-800">Masuk sekarang</a>',
           })
         : UI.tableEmptyRow(6, {
             title: "Belum ada mutasi stok",
@@ -320,12 +360,14 @@
     setLoadingState();
 
     try {
+      await waitForAuth();
       const info = await window.SiKandangAPI.init();
-      UI.setSourcePill(sourcePill, info);
       const [pakan, riwayat] = await Promise.all([
         window.SiKandangAPI.getPakan(),
         window.SiKandangAPI.getRiwayat(),
       ]);
+
+      UI.setSourcePill(sourcePill, info);
 
       state.pakan = pakan;
       state.items = riwayat;
@@ -336,6 +378,7 @@
         error && error.message
           ? error.message
           : "Gagal memuat riwayat mutasi stok.";
+      UI.setSourcePillError(sourcePill, message);
       showLoadError(message);
 
       if (tableBody) {
@@ -391,6 +434,10 @@
   }
 
   function handlePrint() {
+    if (!ensureLoggedIn("Masuk dulu untuk mencetak riwayat stok.")) {
+      return;
+    }
+
     const items = filteredItems();
 
     if (!items.length) {
@@ -476,8 +523,18 @@
     }
 
     document.addEventListener("click", (event) => {
-      if (event.target.closest("[data-retry-load]")) {
-        load();
+      const retryButton = event.target.closest("[data-retry-load]");
+      if (retryButton) {
+        if (state.loading) {
+          UI.toast("Data masih dimuat, tunggu sebentar.", "info");
+          return;
+        }
+        UI.setButtonLoading(retryButton, true, "Memuat...");
+        load().finally(() => {
+          if (retryButton.isConnected) {
+            UI.setButtonLoading(retryButton, false);
+          }
+        });
       }
     });
   }

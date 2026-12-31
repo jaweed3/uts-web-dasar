@@ -49,6 +49,37 @@
   let hapusAlert;
   let deleteSubmit;
 
+  const KANDANG_PATTERN = /^[A-Za-z0-9 ._-]+$/;
+
+  function isLoggedIn() {
+    return Boolean(
+      window.SiKandangAuth &&
+        typeof window.SiKandangAuth.isLoggedIn === "function" &&
+        window.SiKandangAuth.isLoggedIn(),
+    );
+  }
+
+  async function waitForAuth() {
+    if (window.SiKandangAuth && window.SiKandangAuth.ready) {
+      try {
+        await window.SiKandangAuth.ready;
+      } catch (error) {}
+    }
+  }
+
+  function ensureLoggedIn(message) {
+    if (isLoggedIn()) {
+      return true;
+    }
+    if (
+      window.SiKandangAuth &&
+      typeof window.SiKandangAuth.requireLogin === "function"
+    ) {
+      window.SiKandangAuth.requireLogin(message);
+    }
+    return false;
+  }
+
   function cacheElements() {
     sourcePill = document.getElementById("data-source");
     loadAlert = document.getElementById("load-alert");
@@ -243,11 +274,15 @@
     }
 
     if (!state.items.length) {
+      const guest = !isLoggedIn();
       tableBody.innerHTML = UI.tableEmptyRow(7, {
         title: "Belum ada catatan harian",
-        text: "Isi form di atas untuk mencatat pemberian pakan dan panen telur pertama.",
-        action:
-          '<button type="button" data-focus-form class="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-brand-700 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-brand-800">Isi form catatan</button>',
+        text: guest
+          ? "Masuk untuk melihat daftar catatan pemberian pakan dan panen telur."
+          : "Isi form di atas untuk mencatat pemberian pakan dan panen telur pertama.",
+        action: guest
+          ? '<a href="login.html?next=catatan-harian.html" class="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-brand-700 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-brand-800">Masuk sekarang</a>'
+          : '<button type="button" data-focus-form class="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-brand-700 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-brand-800">Isi form catatan</button>',
       });
       if (countElement) {
         countElement.textContent = "0 catatan";
@@ -328,14 +363,16 @@
     const currentEditPakanValue = editPakanSelect ? editPakanSelect.value : "";
 
     try {
+      await waitForAuth();
       const info = await window.SiKandangAPI.init();
-      UI.setSourcePill(sourcePill, info);
       updateModeNote(info);
 
       const [pakan, catatan] = await Promise.all([
         window.SiKandangAPI.getPakan(),
         window.SiKandangAPI.getCatatan(),
       ]);
+
+      UI.setSourcePill(sourcePill, info);
 
       state.pakan = pakan;
       state.items = catatan;
@@ -358,6 +395,7 @@
     } catch (error) {
       const message =
         error && error.message ? error.message : "Gagal memuat catatan harian.";
+      UI.setSourcePillError(sourcePill, message);
       showLoadError(message);
 
       if (tableBody) {
@@ -395,6 +433,20 @@
     if (!raw.kandang) {
       UI.setFieldError(formElement, "kandang", "Kandang wajib diisi.");
       valid = false;
+    } else if (raw.kandang.length > 50) {
+      UI.setFieldError(
+        formElement,
+        "kandang",
+        "Kandang maksimal 50 karakter.",
+      );
+      valid = false;
+    } else if (!KANDANG_PATTERN.test(raw.kandang)) {
+      UI.setFieldError(
+        formElement,
+        "kandang",
+        "Kandang hanya boleh huruf, angka, spasi, titik, garis bawah, atau tanda hubung.",
+      );
+      valid = false;
     }
 
     if (!raw.id_pakan) {
@@ -407,6 +459,13 @@
         formElement,
         "jumlah_pakan_kg",
         "Jumlah pakan harus lebih dari 0 kg.",
+      );
+      valid = false;
+    } else if (feed > 10000) {
+      UI.setFieldError(
+        formElement,
+        "jumlah_pakan_kg",
+        "Jumlah pakan maksimal 10000 kg.",
       );
       valid = false;
     }
@@ -423,6 +482,13 @@
         "Jumlah telur harus bilangan bulat 0 atau lebih.",
       );
       valid = false;
+    } else if (eggs > 100000) {
+      UI.setFieldError(
+        formElement,
+        "jumlah_telur",
+        "Jumlah telur maksimal 100000 butir.",
+      );
+      valid = false;
     }
 
     if (raw.berat_telur_kg === "" || !Number.isFinite(weight) || weight < 0) {
@@ -430,6 +496,13 @@
         formElement,
         "berat_telur_kg",
         "Berat telur harus angka 0 atau lebih.",
+      );
+      valid = false;
+    } else if (weight > 1000) {
+      UI.setFieldError(
+        formElement,
+        "berat_telur_kg",
+        "Berat telur maksimal 1000 kg.",
       );
       valid = false;
     }
@@ -495,6 +568,11 @@
 
   async function handleCreateSubmit(event) {
     event.preventDefault();
+
+    if (!ensureLoggedIn("Masuk dulu untuk menambah catatan harian.")) {
+      return;
+    }
+
     UI.clearFormErrors(form);
 
     const raw = collectValues(form);
@@ -581,6 +659,10 @@
       return;
     }
 
+    if (!ensureLoggedIn("Masuk dulu untuk mengubah catatan harian.")) {
+      return;
+    }
+
     state.editing = item;
     UI.clearFormErrors(editForm);
     renderPakanOptions(editPakanSelect, item.id_pakan);
@@ -603,6 +685,10 @@
     event.preventDefault();
 
     if (!state.editing) {
+      return;
+    }
+
+    if (!ensureLoggedIn("Masuk dulu untuk mengubah catatan harian.")) {
       return;
     }
 
@@ -636,6 +722,9 @@
   }
 
   function openDelete(item, trigger) {
+    if (!ensureLoggedIn("Masuk dulu untuk menghapus catatan harian.")) {
+      return;
+    }
     state.deleting = item;
     if (hapusAlert) {
       hapusAlert.hidden = true;
@@ -651,6 +740,10 @@
 
   async function handleDelete() {
     if (!state.deleting) {
+      return;
+    }
+
+    if (!ensureLoggedIn("Masuk dulu untuk menghapus catatan harian.")) {
       return;
     }
 
@@ -799,8 +892,18 @@
     }
 
     document.addEventListener("click", (event) => {
-      if (event.target.closest("[data-retry-load]")) {
-        load();
+      const retryButton = event.target.closest("[data-retry-load]");
+      if (retryButton) {
+        if (state.loading) {
+          UI.toast("Data masih dimuat, tunggu sebentar.", "info");
+          return;
+        }
+        UI.setButtonLoading(retryButton, true, "Memuat...");
+        load().finally(() => {
+          if (retryButton.isConnected) {
+            UI.setButtonLoading(retryButton, false);
+          }
+        });
       }
     });
   }

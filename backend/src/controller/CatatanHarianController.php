@@ -36,14 +36,20 @@ class CatatanHarianController
         $validator = Validator::make($body)
             ->required('kandang', 'Kandang')
             ->maxLength('kandang', 'Kandang', 50)
+            ->regex(
+                'kandang',
+                'Kandang',
+                '/^[A-Za-z0-9 ._-]+$/u',
+                'Kandang hanya boleh huruf, angka, spasi, titik, garis bawah, atau tanda hubung'
+            )
             ->required('id_pakan', 'Pakan')
             ->integer('id_pakan', 'Pakan', 1)
             ->required('jumlah_pakan_kg', 'Jumlah pakan')
-            ->number('jumlah_pakan_kg', 'Jumlah pakan', 0.01)
+            ->number('jumlah_pakan_kg', 'Jumlah pakan', 0.01, 10000)
             ->required('jumlah_telur', 'Jumlah telur')
-            ->integer('jumlah_telur', 'Jumlah telur', 0)
+            ->integer('jumlah_telur', 'Jumlah telur', 0, 100000)
             ->required('berat_telur_kg', 'Berat telur')
-            ->number('berat_telur_kg', 'Berat telur', 0)
+            ->number('berat_telur_kg', 'Berat telur', 0, 1000)
             ->required('tanggal', 'Tanggal')
             ->date('tanggal', 'Tanggal');
 

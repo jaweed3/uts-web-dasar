@@ -9,8 +9,18 @@
     admin: "Admin",
     petugas: "Petugas",
   };
+  const FLASH_KEY = "sikandang.flash";
+  const DRAFT_PREFIX = "sikandang.draft.";
 
   let redirecting = false;
+  let currentUser = null;
+  let readyResolve = null;
+  const ready = new Promise((resolve) => {
+    readyResolve = resolve;
+  });
+
+  // Sembunyikan elemen khusus login/tamu sampai status auth diketahui.
+  document.documentElement.dataset.auth = "pending";
 
   function isLoginPage() {
     return document.body && document.body.dataset.page === "login";
@@ -34,14 +44,192 @@
     return `${file}${window.location.search}${window.location.hash}`;
   }
 
-  function redirectToLogin() {
+  function redirectToLogin(reason) {
     if (redirecting || isLoginPage()) {
       return;
     }
 
     redirecting = true;
-    const next = encodeURIComponent(currentPageForNext());
-    window.location.replace(`${LOGIN_PAGE}?next=${next}`);
+    const params = new URLSearchParams({ next: currentPageForNext() });
+    if (reason) {
+      params.set("reason", reason);
+    }
+    window.location.replace(`${LOGIN_PAGE}?${params.toString()}`);
+  }
+
+  function setFlash(message, tone = "info") {
+    try {
+      window.sessionStorage.setItem(
+        FLASH_KEY,
+        JSON.stringify({ message, tone }),
+      );
+    } catch (error) {}
+  }
+
+  function consumeFlash() {
+    try {
+      const raw = window.sessionStorage.getItem(FLASH_KEY);
+      window.sessionStorage.removeItem(FLASH_KEY);
+      if (!raw) {
+        return null;
+      }
+      const parsed = JSON.parse(raw);
+      if (!parsed || !parsed.message) {
+        return null;
+      }
+      return parsed;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function saveFormDrafts() {
+    try {
+      const draft = {};
+      let counter = 0;
+
+      document.querySelectorAll("form").forEach((form) => {
+        counter += 1;
+        if (form.id === "login-form" || form.id === "register-form") {
+          return;
+        }
+
+        const key = form.id || `form-${counter}`;
+        const fields = {};
+
+        Array.from(form.elements || []).forEach((field) => {
+          if (!field.name) {
+            return;
+          }
+          if (["password", "hidden", "file", "submit", "button"].includes(field.type)) {
+            return;
+          }
+          if (field.type === "checkbox" || field.type === "radio") {
+            if (field.checked) {
+              fields[field.name] = field.value;
+            }
+            return;
+          }
+          const value = String(field.value == null ? "" : field.value);
+          if (value !== "") {
+            fields[field.name] = value;
+          }
+        });
+
+        if (Object.keys(fields).length) {
+          draft[key] = fields;
+        }
+      });
+
+      if (Object.keys(draft).length) {
+        window.sessionStorage.setItem(
+          DRAFT_PREFIX + window.location.pathname,
+          JSON.stringify(draft),
+        );
+      }
+    } catch (error) {}
+  }
+
+  function restoreFormDrafts() {
+    try {
+      const storageKey = DRAFT_PREFIX + window.location.pathname;
+      const raw = window.sessionStorage.getItem(storageKey);
+      if (!raw) {
+        return 0;
+      }
+      const draft = JSON.parse(raw);
+      if (!draft || typeof draft !== "object") {
+        return 0;
+      }
+
+      let restored = 0;
+      const pendingSelects = [];
+
+      function applyForm(formId, fields, collectPending) {
+        const form =
+          document.getElementById(formId) ||
+          document.forms.namedItem?.(formId) ||
+          null;
+        if (!form) {
+          return;
+        }
+
+        Object.keys(fields).forEach((name) => {
+          const field = form.elements[name];
+          if (!field || field.type === "hidden") {
+            return;
+          }
+          const value = String(fields[name]);
+
+          if (field.tagName === "SELECT") {
+            const option = Array.from(field.options).find(
+              (item) => item.value === value,
+            );
+            if (option) {
+              field.value = value;
+              restored += 1;
+            } else if (collectPending) {
+              pendingSelects.push({ formId, name, value });
+            }
+            return;
+          }
+
+          field.value = value;
+          restored += 1;
+        });
+      }
+
+      Object.keys(draft).forEach((formId) => {
+        applyForm(formId, draft[formId], true);
+      });
+
+      window.sessionStorage.removeItem(storageKey);
+
+      if (pendingSelects.length) {
+        // Opsi pakan baru terisi setelah data selesai dimuat; coba lagi
+        // berkala supaya pilihan tidak hilang saat koneksi lambat.
+        let attempts = 0;
+        const applyPendingSelects = () => {
+          attempts += 1;
+          for (let index = pendingSelects.length - 1; index >= 0; index -= 1) {
+            const { formId, name, value } = pendingSelects[index];
+            const form = document.getElementById(formId);
+            const field = form && form.elements ? form.elements[name] : null;
+            if (!field) {
+              pendingSelects.splice(index, 1);
+              continue;
+            }
+            if (field.value) {
+              pendingSelects.splice(index, 1);
+              continue;
+            }
+            const option = Array.from(field.options).find(
+              (item) => item.value === value,
+            );
+            if (option) {
+              field.value = value;
+              pendingSelects.splice(index, 1);
+            }
+          }
+          if (pendingSelects.length && attempts < 12) {
+            window.setTimeout(applyPendingSelects, 600);
+          }
+        };
+        window.setTimeout(applyPendingSelects, 400);
+      }
+
+      return restored;
+    } catch (error) {
+      return 0;
+    }
+  }
+
+  function clearDrafts() {
+    try {
+      Object.keys(window.sessionStorage)
+        .filter((key) => key.startsWith(DRAFT_PREFIX))
+        .forEach((key) => window.sessionStorage.removeItem(key));
+    } catch (error) {}
   }
 
   function setVisible(element, visible) {
@@ -76,6 +264,9 @@
   }
 
   function renderUser(user) {
+    currentUser = user || null;
+    document.documentElement.dataset.auth = user ? "user" : "guest";
+
     document.querySelectorAll("[data-auth-login-wrap]").forEach((element) => {
       setVisible(element, !user);
     });
@@ -137,6 +328,7 @@
 
     try {
       await window.SiKandangAPI.logout();
+      clearDrafts();
       redirecting = true;
       window.location.replace(LOGIN_PAGE);
     } catch (error) {
@@ -175,6 +367,7 @@
 
     if (user) {
       redirecting = true;
+      renderUser(user);
       window.location.replace(getNextTarget());
       return;
     }
@@ -194,6 +387,14 @@
     }
 
     renderUser(user);
+
+    const restored = restoreFormDrafts();
+    if (restored > 0 && window.UI && typeof window.UI.toast === "function") {
+      window.UI.toast(
+        "Isian form sebelumnya sudah dikembalikan.",
+        "info",
+      );
+    }
   }
 
   async function init() {
@@ -204,19 +405,45 @@
         return;
       }
 
+      saveFormDrafts();
       renderUser(null);
-      redirectToLogin();
+      redirectToLogin("expired");
     });
 
-    if (!window.SiKandangAPI) {
-      return;
+    try {
+      if (!window.SiKandangAPI) {
+        if (!isLoginPage()) {
+          renderUser(null);
+        }
+        return;
+      }
+
+      if (isLoginPage()) {
+        await initLoginPage(window.SiKandangAPI);
+      } else if (document.body && document.body.dataset.page) {
+        await initPublicPage(window.SiKandangAPI);
+      }
+    } finally {
+      readyResolve(currentUser);
+    }
+  }
+
+  function isLoggedIn() {
+    return Boolean(currentUser);
+  }
+
+  function getUser() {
+    return currentUser;
+  }
+
+  function requireLogin(message) {
+    if (currentUser) {
+      return true;
     }
 
-    if (isLoginPage()) {
-      await initLoginPage(window.SiKandangAPI);
-    } else if (document.body && document.body.dataset.page) {
-      await initPublicPage(window.SiKandangAPI);
-    }
+    setFlash(message || "Masuk dulu untuk mengelola data.", "info");
+    redirectToLogin("login");
+    return false;
   }
 
   if (document.readyState === "loading") {
@@ -228,5 +455,13 @@
   window.SiKandangAuth = {
     getNextTarget,
     renderUser,
+    ready,
+    isLoggedIn,
+    getUser,
+    requireLogin,
+    consumeFlash,
+    setFlash,
+    saveFormDrafts,
+    restoreFormDrafts,
   };
 })();

@@ -18,15 +18,15 @@
     />
 
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="assets/js/tailwind-config.js?v=7"></script>
-    <link rel="stylesheet" href="assets/css/app.css?v=7" />
+    <script src="assets/js/tailwind-config.js?v=8"></script>
+    <link rel="stylesheet" href="assets/css/app.css?v=8" />
 
-    <script defer src="assets/js/config.js?v=7"></script>
-    <script defer src="assets/js/api.js?v=7"></script>
-    <script defer src="assets/js/auth.js?v=7"></script>
-    <script defer src="assets/js/ui.js?v=7"></script>
-    <script defer src="assets/js/loading.js?v=7"></script>
-    <script defer src="assets/js/pakan.js?v=7"></script>
+    <script defer src="assets/js/config.js?v=8"></script>
+    <script defer src="assets/js/api.js?v=8"></script>
+    <script defer src="assets/js/auth.js?v=8"></script>
+    <script defer src="assets/js/ui.js?v=8"></script>
+    <script defer src="assets/js/loading.js?v=8"></script>
+    <script defer src="assets/js/pakan.js?v=8"></script>
   </head>
 
   <body
@@ -277,6 +277,7 @@
           <button
             id="add-pakan"
             type="button"
+            data-auth-only
             class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-700 px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-brand-700/15 transition hover:-translate-y-0.5 hover:bg-brand-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 active:translate-y-0"
           >
             <svg
@@ -294,6 +295,28 @@
             </svg>
             Tambah Pakan
           </button>
+
+          <a
+            href="login.html?next=pakan.html"
+            data-guest-only
+            class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-brand-200 bg-brand-50 px-4 py-2.5 text-sm font-bold text-brand-800 transition hover:-translate-y-0.5 hover:border-brand-300 hover:bg-brand-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 active:translate-y-0"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              class="h-4 w-4"
+              aria-hidden="true"
+            >
+              <path
+                d="M8 11V8a4 4 0 0 1 8 0v3m-9 0h10a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2Z"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            Masuk untuk menambah pakan
+          </a>
         </div>
 
         <div
@@ -417,7 +440,7 @@
       <div
         class="mx-auto flex w-full max-w-[1180px] flex-col gap-3 px-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8"
       >
-        <p>SiKandang — UTS Database Systems II &amp; Web Programming Dasar</p>
+        <p>SiKandang — Tugas Akhir Database Systems II &amp; Web Programming Dasar</p>
         <p class="text-accent-200/90">Awalis (Frontend) · Tamam (Backend) · Jawed (Database)</p>
       </div>
     </footer>
@@ -510,6 +533,7 @@
               name="stok_kg"
               type="number"
               min="0"
+              max="100000"
               step="0.01"
               inputmode="decimal"
               value="0"
@@ -628,6 +652,7 @@
               name="jumlah"
               type="number"
               min="0.01"
+              max="100000"
               step="0.01"
               inputmode="decimal"
               placeholder="mis. 25"

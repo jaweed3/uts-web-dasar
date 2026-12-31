@@ -184,6 +184,19 @@
     element.setAttribute("aria-label", element.title);
   }
 
+  function setSourcePillError(element, message) {
+    if (!element) {
+      return;
+    }
+
+    element.className =
+      "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-rose-200 bg-rose-50 px-2.5 py-1 text-[10px] font-bold text-rose-700 shadow-sm";
+    element.innerHTML =
+      '<span class="h-1.5 w-1.5 rounded-full bg-rose-500"></span>API bermasalah';
+    element.title = message || "Gagal memuat data dari API.";
+    element.setAttribute("aria-label", element.title);
+  }
+
   const toastTitles = {
     success: "Berhasil",
     error: "Gagal",
@@ -616,6 +629,7 @@
     debounce,
     getStockMeta,
     setSourcePill,
+    setSourcePillError,
     toast,
     openDialog,
     closeDialog,

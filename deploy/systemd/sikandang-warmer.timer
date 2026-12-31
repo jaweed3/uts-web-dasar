@@ -1,0 +1,11 @@
+[Unit]
+Description=Ping berkala SiKandang untuk mencegah cold-start
+
+[Timer]
+OnBootSec=20s
+OnUnitActiveSec=90s
+AccuracySec=15s
+Unit=sikandang-warmer.service
+
+[Install]
+WantedBy=timers.target
