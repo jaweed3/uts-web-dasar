@@ -1411,8 +1411,19 @@
       return null;
     }
 
-    const payload = await apiGetOptional("/cuaca", null);
-    return (payload && payload.data) || null;
+    // Cuaca adalah GET idempotent dan backend-nya ber-cache, jadi satu
+    // percobaan ulang aman. Ini menutup respons non-JSON sesaat di
+    // perjalanan yang sebelumnya langsung tampil sebagai error ke user,
+    // padahal klik "Coba lagi" sekali saja langsung normal. Retry ini
+    // khusus cuaca, tidak berlaku untuk POST/PUT/DELETE.
+    try {
+      const payload = await apiGetOptional("/cuaca", null);
+      return (payload && payload.data) || null;
+    } catch (error) {
+      await pause(800);
+      const payload = await apiGetOptional("/cuaca", null);
+      return (payload && payload.data) || null;
+    }
   }
 
   // Login Google opsional: tombol hanya tampil bila backend terkonfigurasi.
