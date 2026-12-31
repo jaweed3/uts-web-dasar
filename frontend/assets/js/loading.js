@@ -74,13 +74,17 @@
   ctx.imageSmoothingEnabled = false;
 
   const shownAt = performance.now();
-  const EXTRA_LOADING_MS = 5000;
+  const EXTRA_LOADING_MS = 3000;
+  const EGG_INTERVAL_MS = 2000;
+  const LAY_PAUSE_MS = 550;
   const chickenX = Math.round((W - 18 * PIXEL) / 2);
   let hidden = false;
   let hideScheduled = false;
   let raf = 0;
   let last = shownAt;
-  let eggTimer = 0;
+  let eggTimer = 1000; // telur pertama muncul ~1 detik setelah halaman dibuka
+  let pauseLeft = 0;
+  let paused = false;
   let stepTimer = 0;
   let frame = 0;
   let groundOffset = 0;
@@ -122,24 +126,33 @@
     last = now;
     const sec = dt / 1000;
 
-    // Ayam tetap di tempat, hanya tanah yang bergeser ke kiri.
-    groundOffset = (groundOffset + speed * (dt / 16.67)) % 12;
+    // Ayam jalan di tempat; tiap 2 detik ia berhenti sejenak untuk bertelur.
+    eggTimer += dt;
+    paused = pauseLeft > 0;
+    if (paused) {
+      pauseLeft = Math.max(0, pauseLeft - dt);
+      frame = 0;
+    } else {
+      groundOffset = (groundOffset + speed * (dt / 16.67)) % 12;
 
-    stepTimer += dt;
-    if (stepTimer >= 150) {
-      stepTimer = 0;
-      frame = frame === 0 ? 1 : 0;
-    }
+      stepTimer += dt;
+      if (stepTimer >= 150) {
+        stepTimer = 0;
+        frame = frame === 0 ? 1 : 0;
+      }
 
-    eggTimer += sec;
-    if (eggTimer >= 0.7) {
-      eggTimer = 0;
-      eggs.push({
-        x: chickenX + 12,
-        y: GROUND - 26 + 14,
-        vy: 0.1,
-        age: 0,
-      });
+      if (eggTimer >= EGG_INTERVAL_MS) {
+        eggTimer = 0;
+        pauseLeft = LAY_PAUSE_MS;
+        paused = true;
+        frame = 0;
+        eggs.push({
+          x: chickenX + 12,
+          y: GROUND - 26 + 14,
+          vy: 0.1,
+          age: 0,
+        });
+      }
     }
 
     ctx.clearRect(0, 0, W, H);
@@ -162,7 +175,9 @@
     for (let i = eggs.length - 1; i >= 0; i -= 1) {
       const egg = eggs[i];
       egg.age += sec;
-      egg.x -= speed * (dt / 16.67);
+      if (!paused) {
+        egg.x -= speed * (dt / 16.67);
+      }
       egg.vy += 0.16 * (dt / 16.67);
       egg.y += egg.vy;
 
@@ -183,7 +198,8 @@
       }
     }
 
-    const bob = frame === 0 ? 0 : -1;
+    // Saat bertelur ayam sedikit jongkok, lalu lanjut jalan di tempat.
+    const bob = paused ? 1 : frame === 0 ? 0 : -1;
     drawSprite(frame === 0 ? CHICKEN_A : CHICKEN_B, chickenX, GROUND - 26 + bob, PIXEL);
 
     raf = window.requestAnimationFrame(render);
@@ -201,8 +217,8 @@
     window.setTimeout(() => overlay.remove(), 350);
   }
 
-  // Data selesai dimuat? Tunggu tambahan 5 detik supaya ayam sempat
-  // bertelur beberapa kali sebelum loading ditutup.
+  // Data selesai dimuat? Tunggu tambahan 3 detik supaya ayam sempat
+  // berhenti bertelur sebelum loading ditutup.
   function hide() {
     if (hidden || hideScheduled) {
       return;
