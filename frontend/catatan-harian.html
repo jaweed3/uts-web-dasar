@@ -251,7 +251,7 @@
       aria-hidden="true"
     ></div>
 
-    <main id="main-content" class="flex-1">
+    <main id="main-content" class="flex-1" data-auth-only>
       <div
         class="mx-auto w-full max-w-[1180px] px-4 pt-8 sm:px-6 sm:pt-10 lg:px-8"
       >
@@ -778,7 +778,7 @@
       </div>
     </dialog>
 
-    <!-- MODAL EDIT CATATAN (mode demo) -->
+    <!-- MODAL EDIT CATATAN -->
     <dialog id="edit-dialog" class="modal">
       <div
         class="modal-scroll w-[min(680px,calc(100vw-2rem))] rounded-3xl border border-[#d5e0d3] bg-white p-6 shadow-float sm:p-7"
@@ -796,7 +796,7 @@
               Edit Catatan
             </h2>
             <p class="mt-1 text-xs leading-5 text-[#4f6656]">
-              Perubahan jumlah pakan akan menyesuaikan stok di mode demo.
+              Perubahan jumlah pakan akan menyesuaikan stok pakan secara otomatis.
             </p>
           </div>
           <button
@@ -979,7 +979,7 @@
       </div>
     </dialog>
 
-    <!-- MODAL HAPUS CATATAN (mode demo) -->
+    <!-- MODAL HAPUS CATATAN -->
     <dialog id="hapus-dialog" class="modal">
       <div
         class="w-[min(440px,calc(100vw-2rem))] rounded-3xl border border-[#d5e0d3] bg-white p-6 shadow-float sm:p-7"
@@ -1012,7 +1012,7 @@
             <p class="mt-1.5 text-xs leading-5 text-[#4f6656]">
               Catatan
               <strong id="hapus-catatan-label" class="text-[#1c2a22]"></strong>
-              akan dihapus dan stok pakan dikembalikan (mode demo).
+              akan dihapus dan stok pakan dikembalikan.
             </p>
           </div>
         </div>
