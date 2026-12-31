@@ -92,29 +92,47 @@
           <a
             href="index.html"
             data-nav="beranda"
+            data-guest-only
             class="rounded-lg px-3 py-2 text-sm font-semibold text-[#4f6656] transition hover:bg-[#f3f6ef] hover:text-[#1c2a22]"
             >Beranda</a
           >
           <a
+            href="index.html#fitur"
+            data-guest-only
+            class="rounded-lg px-3 py-2 text-sm font-semibold text-[#4f6656] transition hover:bg-[#f3f6ef] hover:text-[#1c2a22]"
+            >Fitur</a
+          >
+          <a
+            href="index.html"
+            data-nav="beranda"
+            data-auth-only
+            class="rounded-lg px-3 py-2 text-sm font-semibold text-[#4f6656] transition hover:bg-[#f3f6ef] hover:text-[#1c2a22]"
+            >Dashboard</a
+          >
+          <a
             href="pakan.html"
             data-nav="pakan"
+            data-auth-only
             class="rounded-lg px-3 py-2 text-sm font-semibold text-[#4f6656] transition hover:bg-[#f3f6ef] hover:text-[#1c2a22]"
             >Pakan</a
           >
           <a
             href="catatan-harian.html"
             data-nav="catatan"
+            data-auth-only
             class="rounded-lg px-3 py-2 text-sm font-semibold text-[#4f6656] transition hover:bg-[#f3f6ef] hover:text-[#1c2a22]"
             >Catatan Harian</a
           >
           <a
             href="riwayat-stok.html"
             data-nav="riwayat"
+            data-auth-only
             class="rounded-lg px-3 py-2 text-sm font-semibold text-[#4f6656] transition hover:bg-[#f3f6ef] hover:text-[#1c2a22]"
             >Riwayat Stok</a
           >
           <a
             href="catatan-harian.html"
+            data-auth-only
             class="mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-brand-700 px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-brand-700/15 transition hover:-translate-y-0.5 hover:bg-brand-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 active:translate-y-0 lg:mt-0 lg:ml-2"
           >
             <span class="text-base leading-none">+</span> Catat Catatan
@@ -123,7 +141,7 @@
             data-auth-area
             class="mt-2 flex flex-col gap-2 border-t border-[#d5e0d3] pt-2.5 lg:mt-0 lg:ml-1.5 lg:flex-row lg:items-center lg:gap-2 lg:border-l lg:border-t-0 lg:border-[#d5e0d3] lg:pl-3.5 lg:pt-0"
           >
-            <div data-auth-login-wrap>
+            <div data-auth-login-wrap class="flex flex-col lg:flex-row lg:gap-2">
               <a
                 href="login.html"
                 data-auth-login
@@ -144,6 +162,12 @@
                   />
                 </svg>
                 Masuk
+              </a>
+              <a
+                href="login.html#daftar"
+                class="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-700 px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-brand-700/15 transition hover:-translate-y-0.5 hover:bg-brand-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 active:translate-y-0 lg:mt-0 lg:w-auto"
+              >
+                Daftar
               </a>
             </div>
             <div data-auth-user-wrap class="hidden">
@@ -261,7 +285,7 @@
                 class="inline-flex items-center gap-2 rounded-full border border-accent-200 bg-accent-50 px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.13em] text-accent-800"
               >
                 <span class="h-1.5 w-1.5 rounded-full bg-accent-500"></span>
-                Aplikasi Inkubator &amp; Peternakan
+                Sistem Informasi Peternakan Ayam
               </span>
 
               <h1
@@ -279,7 +303,7 @@
                 mutasi tercatat.
               </p>
 
-              <div class="mt-8 flex flex-wrap gap-3">
+              <div class="mt-8 flex flex-wrap gap-3" data-auth-only>
                 <a
                   href="catatan-harian.html"
                   class="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-700 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-brand-700/20 transition hover:-translate-y-0.5 hover:bg-brand-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 active:translate-y-0"
@@ -305,6 +329,21 @@
                   class="inline-flex items-center justify-center gap-2 rounded-xl border border-[#d5e0d3] bg-white px-5 py-3 text-sm font-bold text-[#1c2a22] shadow-sm transition hover:-translate-y-0.5 hover:bg-[#f3f6ef] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 active:translate-y-0"
                 >
                   Lihat Data
+                </a>
+              </div>
+
+              <div class="mt-8 flex flex-wrap gap-3" data-guest-only>
+                <a
+                  href="login.html#daftar"
+                  class="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-700 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-brand-700/20 transition hover:-translate-y-0.5 hover:bg-brand-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 active:translate-y-0"
+                >
+                  Daftar Gratis
+                </a>
+                <a
+                  href="login.html"
+                  class="inline-flex items-center justify-center gap-2 rounded-xl border border-[#d5e0d3] bg-white px-5 py-3 text-sm font-bold text-[#1c2a22] shadow-sm transition hover:-translate-y-0.5 hover:bg-[#f3f6ef] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 active:translate-y-0"
+                >
+                  Sudah punya akun? Masuk
                 </a>
               </div>
 
@@ -355,6 +394,7 @@
                 class="relative z-10 flex items-center justify-between gap-3"
               >
                 <span
+                  data-auth-only
                   class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-white backdrop-blur"
                 >
                   <span
@@ -363,6 +403,7 @@
                   Catatan terakhir
                 </span>
                 <span
+                  data-auth-only
                   class="rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-[10px] font-semibold text-white/90 backdrop-blur"
                   data-hero-date
                   >—</span
@@ -458,7 +499,26 @@
                 </svg>
               </div>
 
-              <div class="relative z-10">
+              <div class="relative z-10" data-guest-only>
+                <div
+                  class="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-md"
+                >
+                  <span
+                    class="text-[10px] font-extrabold uppercase tracking-[0.12em] text-white/80"
+                    >Dashboard pribadi</span
+                  >
+                  <p class="mt-1 text-sm font-bold text-white sm:text-base">
+                    Setiap peternak punya dashboard sendiri
+                  </p>
+                  <p class="mt-1 text-[11px] font-medium text-white/70">
+                    Stok pakan, catatan harian, dan riwayat mutasi hanya bisa
+                    dilihat pemilik akunnya. Daftar untuk mulai mencatat
+                    kandangmu.
+                  </p>
+                </div>
+              </div>
+
+              <div class="relative z-10" data-auth-only>
                 <div
                   class="mb-3 inline-flex flex-col rounded-2xl border-l-4 border-accent-400 bg-white px-4 py-3 text-[#1c2a22] shadow-2xl shadow-black/20"
                 >
@@ -504,7 +564,7 @@
       <div
         class="mx-auto w-full max-w-[1180px] space-y-11 px-4 pb-4 sm:space-y-14 sm:px-6 lg:px-8"
       >
-        <section aria-labelledby="ringkasan-title">
+        <section aria-labelledby="ringkasan-title" data-auth-only>
           <div
             class="mb-4 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between"
           >
@@ -794,7 +854,7 @@
           </div>
         </section>
 
-        <section aria-labelledby="stok-title">
+        <section aria-labelledby="stok-title" data-auth-only>
           <div class="mb-4 flex items-end justify-between gap-3">
             <div>
               <h2
@@ -866,7 +926,7 @@
           </div>
         </section>
 
-        <section aria-labelledby="cuaca-title">
+        <section aria-labelledby="cuaca-title" data-auth-only>
           <div class="mb-4">
             <h2
               id="cuaca-title"
@@ -888,7 +948,7 @@
           </div>
         </section>
 
-        <section aria-labelledby="catatan-terakhir-title">
+        <section aria-labelledby="catatan-terakhir-title" data-auth-only>
           <div class="mb-4 flex items-end justify-between gap-3">
             <div>
               <h2
@@ -987,13 +1047,13 @@
           </div>
         </section>
 
-        <section aria-labelledby="alur-title">
+        <section id="fitur" aria-labelledby="alur-title" class="scroll-mt-24">
           <div class="mb-4">
             <h2
               id="alur-title"
               class="font-display text-xl font-extrabold tracking-[-0.01em] text-[#1c2a22] sm:text-2xl"
             >
-              Alur Kerja
+              Fitur &amp; Alur Kerja
             </h2>
             <p class="mt-1 text-xs text-[#4f6656]">
               Empat langkah sederhana setiap hari.
@@ -1081,6 +1141,7 @@
             </p>
             <a
               href="catatan-harian.html"
+              data-auth-only
               class="mt-7 inline-flex items-center justify-center gap-2 rounded-xl bg-accent-400 px-6 py-3 text-sm font-extrabold text-[#1c2a22] shadow-lg shadow-black/10 transition hover:-translate-y-0.5 hover:bg-accent-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand-700 active:translate-y-0"
             >
               Mulai Sekarang
@@ -1098,6 +1159,13 @@
                   stroke-linejoin="round"
                 />
               </svg>
+            </a>
+            <a
+              href="login.html#daftar"
+              data-guest-only
+              class="mt-7 inline-flex items-center justify-center gap-2 rounded-xl bg-accent-400 px-6 py-3 text-sm font-extrabold text-[#1c2a22] shadow-lg shadow-black/10 transition hover:-translate-y-0.5 hover:bg-accent-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand-700 active:translate-y-0"
+            >
+              Daftar dan Mulai
             </a>
           </div>
         </section>

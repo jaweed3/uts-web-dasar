@@ -14,6 +14,7 @@
 
   let redirecting = false;
   let currentUser = null;
+  let pernahLogin = false;
   let readyResolve = null;
   const ready = new Promise((resolve) => {
     readyResolve = resolve;
@@ -265,6 +266,9 @@
 
   function renderUser(user) {
     currentUser = user || null;
+    if (user) {
+      pernahLogin = true;
+    }
     document.documentElement.dataset.auth = user ? "user" : "guest";
 
     document.querySelectorAll("[data-auth-login-wrap]").forEach((element) => {
@@ -330,7 +334,8 @@
       await window.SiKandangAPI.logout();
       clearDrafts();
       redirecting = true;
-      window.location.replace(LOGIN_PAGE);
+      // Setelah keluar kembali ke landing page, bukan langsung form login.
+      window.location.replace(HOME_PAGE);
     } catch (error) {
       buttons.forEach((button) => setLogoutLoading(button, false));
 
@@ -375,8 +380,11 @@
     renderUser(null);
   }
 
-  // Halaman boleh dibaca tanpa login; tombol tulis yang memicu 401
-  // akan mengarahkan ke login lewat event sikandang:unauthorized.
+  // Halaman data (pakan, catatan, riwayat) hanya untuk user login karena
+  // isinya data pribadi tiap peternak. Beranda berfungsi ganda: landing
+  // page untuk tamu, dashboard untuk user yang sudah masuk.
+  const PROTECTED_PAGES = ["pakan", "catatan", "riwayat"];
+
   async function initPublicPage(api) {
     let user = null;
 
@@ -387,6 +395,16 @@
     }
 
     renderUser(user);
+
+    const page = document.body ? document.body.dataset.page : "";
+    if (!user && PROTECTED_PAGES.includes(page)) {
+      setFlash(
+        "Masuk dulu untuk membuka halaman ini. Data tiap pengguna terpisah dan hanya bisa dilihat pemiliknya.",
+        "info",
+      );
+      redirectToLogin("login");
+      return;
+    }
 
     const restored = restoreFormDrafts();
     if (restored > 0 && window.UI && typeof window.UI.toast === "function") {
@@ -407,6 +425,16 @@
 
       saveFormDrafts();
       renderUser(null);
+      if (!pernahLogin) {
+        // Tamu yang membuka halaman data: pesannya ajakan masuk,
+        // bukan "sesi berakhir" karena memang belum pernah login.
+        setFlash(
+          "Masuk dulu untuk membuka halaman ini. Data tiap pengguna terpisah dan hanya bisa dilihat pemiliknya.",
+          "info",
+        );
+        redirectToLogin("login");
+        return;
+      }
       redirectToLogin("expired");
     });
 

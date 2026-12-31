@@ -407,7 +407,7 @@
       );
     }
 
-    setView("login");
+    setView(window.location.hash === "#daftar" ? "register" : "login");
     showEntryFlash();
 
     if (window.SiKandangAPI) {

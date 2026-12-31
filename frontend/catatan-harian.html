@@ -92,29 +92,47 @@
           <a
             href="index.html"
             data-nav="beranda"
+            data-guest-only
             class="rounded-lg px-3 py-2 text-sm font-semibold text-[#4f6656] transition hover:bg-brand-50 hover:text-brand-700"
             >Beranda</a
           >
           <a
+            href="index.html#fitur"
+            data-guest-only
+            class="rounded-lg px-3 py-2 text-sm font-semibold text-[#4f6656] transition hover:bg-brand-50 hover:text-brand-700"
+            >Fitur</a
+          >
+          <a
+            href="index.html"
+            data-nav="beranda"
+            data-auth-only
+            class="rounded-lg px-3 py-2 text-sm font-semibold text-[#4f6656] transition hover:bg-brand-50 hover:text-brand-700"
+            >Dashboard</a
+          >
+          <a
             href="pakan.html"
             data-nav="pakan"
+            data-auth-only
             class="rounded-lg px-3 py-2 text-sm font-semibold text-[#4f6656] transition hover:bg-brand-50 hover:text-brand-700"
             >Pakan</a
           >
           <a
             href="catatan-harian.html"
             data-nav="catatan"
+            data-auth-only
             class="rounded-lg px-3 py-2 text-sm font-semibold text-[#4f6656] transition hover:bg-brand-50 hover:text-brand-700"
             >Catatan Harian</a
           >
           <a
             href="riwayat-stok.html"
             data-nav="riwayat"
+            data-auth-only
             class="rounded-lg px-3 py-2 text-sm font-semibold text-[#4f6656] transition hover:bg-brand-50 hover:text-brand-700"
             >Riwayat Stok</a
           >
           <a
             href="catatan-harian.html"
+            data-auth-only
             class="mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-brand-700 px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-brand-700/15 transition hover:-translate-y-0.5 hover:bg-brand-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 active:translate-y-0 lg:mt-0 lg:ml-2"
           >
             <span class="text-base leading-none">+</span> Catat Catatan
@@ -123,7 +141,7 @@
             data-auth-area
             class="mt-2 flex flex-col gap-2 border-t border-[#d5e0d3] pt-2.5 lg:mt-0 lg:ml-1.5 lg:flex-row lg:items-center lg:gap-2 lg:border-l lg:border-t-0 lg:border-[#d5e0d3] lg:pl-3.5 lg:pt-0"
           >
-            <div data-auth-login-wrap>
+            <div data-auth-login-wrap class="flex flex-col lg:flex-row lg:gap-2">
               <a
                 href="login.html"
                 data-auth-login
@@ -144,6 +162,12 @@
                   />
                 </svg>
                 Masuk
+              </a>
+              <a
+                href="login.html#daftar"
+                class="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-700 px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-brand-700/15 transition hover:-translate-y-0.5 hover:bg-brand-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 active:translate-y-0 lg:mt-0 lg:w-auto"
+              >
+                Daftar
               </a>
             </div>
             <div data-auth-user-wrap class="hidden">

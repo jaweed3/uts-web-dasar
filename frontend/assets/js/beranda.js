@@ -412,6 +412,13 @@
 
     try {
       await waitForAuth();
+
+      // Tamu melihat landing page: tidak ada data yang dimuat, jadi tidak
+      // ada angka nol palsu dan tidak ada request yang pasti ditolak 401.
+      if (!isLoggedIn()) {
+        return;
+      }
+
       const info = await window.SiKandangAPI.init();
 
       const [pakan, catatan] = await Promise.all([
@@ -471,6 +478,11 @@
     });
 
     load();
-    loadCuaca();
+    // Cuaca bagian dari dashboard, hanya dimuat untuk user login.
+    waitForAuth().then(() => {
+      if (isLoggedIn()) {
+        loadCuaca();
+      }
+    });
   });
 })();
