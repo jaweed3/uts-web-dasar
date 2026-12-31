@@ -497,14 +497,29 @@ dialog.modal[open] {
   }
 }
 
-/* Kontrol khusus pengguna login / tamu. */
+/* Kontrol khusus pengguna login / tamu. Tombol Masuk/Daftar ikut
+   disembunyikan sampai status sesi diketahui, supaya tidak berkedip
+   untuk pengguna yang ternyata sudah login. */
 html:not([data-auth]) [data-auth-only],
 html:not([data-auth]) [data-guest-only],
+html:not([data-auth]) [data-auth-login-wrap],
 html[data-auth="pending"] [data-auth-only],
 html[data-auth="pending"] [data-guest-only],
+html[data-auth="pending"] [data-auth-login-wrap],
 html[data-auth="guest"] [data-auth-only],
 html[data-auth="user"] [data-guest-only] {
   display: none !important;
+}
+
+/* Nama pakan panjang membungkus di kolomnya, tidak mendorong kolom
+   Status dan Aksi keluar layar. */
+.cell-name {
+  max-width: 16rem;
+}
+
+.pakan-name {
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 /* Halaman loading kosong penuh: hanya ayam pixel jalan & bertelur di tengah. */

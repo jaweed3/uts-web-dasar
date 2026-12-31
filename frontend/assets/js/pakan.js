@@ -163,11 +163,11 @@
         <td data-label="#" class="cell-index whitespace-nowrap px-5 py-3.5 text-[12px] font-semibold text-[#74857a]">${String(
           index + 1,
         ).padStart(2, "0")}</td>
-        <td data-label="Nama Pakan" class="px-5 py-3.5">
-          <div class="flex flex-col items-end gap-0.5 md:items-start">
-            <span class="text-[13px] font-extrabold text-[#1c2a22]">${UI.escapeHTML(
+        <td data-label="Nama Pakan" class="cell-name px-5 py-3.5">
+          <div class="flex min-w-0 flex-col items-end gap-0.5 md:items-start">
+            <span class="pakan-name text-[13px] font-extrabold text-[#1c2a22]" title="${UI.escapeHTML(
               item.nama_pakan,
-            )}</span>
+            )}">${UI.escapeHTML(item.nama_pakan)}</span>
             <span class="text-[10px] font-medium text-[#74857a]">ID #${item.id_pakan}</span>
           </div>
         </td>
