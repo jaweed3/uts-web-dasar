@@ -104,10 +104,16 @@ Endpoint publik (tanpa sesi):
 | --- | --- | --- | --- |
 | GET | `/health` | cek koneksi MongoDB | 200, 503 |
 | POST | `/login` | login, set cookie sesi | 200, 400, 401 |
+| POST | `/register` | daftar akun petugas baru, langsung login | 201, 400, 422 |
 | POST | `/logout` | hapus sesi + cookie | 200 |
 | GET | `/me` | data user yang sedang login | 200, 401 |
+| GET | `/auth/google` | mulai login Google (opsional) | 302, 503 |
+| GET | `/auth/google/callback` | callback Google, set sesi | 302, 503 |
+| GET | `/auth/google/status` | apakah login Google aktif | 200 |
 
-Endpoint data (wajib login; tanpa sesi valid dibalas `401`):
+Endpoint data (wajib login; tanpa sesi valid dibalas `401`, dan data
+milik user lain dibalas `404` karena semua query dibatasi `user_id`
+pemilik dari sesi):
 
 | Method | Endpoint | Deskripsi | Status |
 | --- | --- | --- | --- |

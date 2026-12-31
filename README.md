@@ -10,32 +10,48 @@
 
 ## Features
 
-- Login dan logout dengan sesi (cookie `HttpOnly`) yang melindungi seluruh data.
-- Pencatatan stok dan pemberian pakan.
-- Pencatatan hasil panen telur.
-- Validasi kecukupan stok sebelum pemberian.
-- Pencatatan mutasi stok.
+- Landing page publik untuk tamu, dashboard pribadi setelah login.
+- Data terisolasi per pengguna: stok pakan, catatan harian, dan riwayat
+  mutasi hanya bisa dilihat dan diubah pemilik akunnya.
+- Login dan logout dengan sesi (cookie `HttpOnly`), pendaftaran akun
+  baru, dan login Google OAuth opsional bila dikonfigurasi.
+- Pencatatan stok dan pemberian pakan, hasil panen telur, validasi
+  kecukupan stok sebelum pemberian, dan mutasi stok tercatat otomatis.
 - Pemberian pakan dan panen hari itu tersimpan sebagai satu dokumen.
-- Tampilan berwarna dengan tiga warna dasar: hijau (utama), kuning keemasan
-  (aksen), dan cokelat tanah.
-- Mode demo otomatis: bila backend tidak terjangkau, frontend memakai
-  `localStorage` browser supaya UI tetap bisa dicoba tanpa server.
+- Cuaca terkini dari API publik Open-Meteo di dashboard.
+- Tampilan berwarna dengan tiga warna dasar: hijau (utama), kuning
+  keemasan (aksen), dan cokelat tanah.
 
-## Autentikasi
+## Alur Pengguna dan Demo
 
-- Halaman login ada di `frontend/login.html`. Halaman beranda, pakan, catatan
-  harian, dan riwayat stok memeriksa sesi lewat `assets/js/auth.js` dan
-  mengarahkan ke `login.html?next=...` bila belum login.
-- Backend menyediakan rute publik `POST /login`, `POST /logout`, `GET /me`,
-  dan `GET /health`. Endpoint data (`/pakan`, `/catatan-harian`,
-  `/riwayat-stok`, `/cuaca`) membalas `401` kalau belum login.
-- Sesi disimpan di PHP session dengan cookie `sikandang_session` (`HttpOnly`,
-  `SameSite=Lax` di HTTP lokal, `SameSite=None; Secure` di HTTPS).
-- Frontend memanggil API dengan `credentials: "include"` agar cookie sesi ikut
-  terkirim. Karena itu frontend dan API sebaiknya disajikan dari origin yang
-  sama (lihat `deploy/router.php`).
-- Di mode demo, login menerima username minimal 3 karakter dan password minimal
-  4 karakter. Tombol **Isi akun demo** mengisi `admin` / `demo1234`.
+- Tamu yang membuka beranda melihat landing page (navbar: Beranda,
+  Fitur, Masuk, Daftar) tanpa data siapa pun.
+- Setelah masuk, navbar berubah menjadi Dashboard, Pakan, Catatan
+  Harian, Riwayat Stok, nama pengguna, dan Keluar. Akses langsung
+  halaman data tanpa login diarahkan ke halaman login.
+- Akun baru mulai dengan dashboard kosong dan diarahkan menambah pakan
+  pertama. Data demo lama (Konsentrat 100 kg, Bekatul 40 kg, Jagung
+  Giling 75 kg) milik akun admin hasil seed, jadi untuk demo ke dosen
+  gunakan akun admin tersebut dan sertakan kredensialnya di teks
+  pengumpulan, bukan di repo.
+- Backend menyediakan rute publik `POST /login`, `POST /register`,
+  `POST /logout`, `GET /me`, `GET /health`, dan login Google
+  `GET /auth/google` beserta callback-nya. Endpoint data (`/pakan`,
+  `/catatan-harian`, `/riwayat-stok`, `/cuaca`) membalas `401` kalau
+  belum login, dan data milik pengguna lain dibalas `404`.
+- Sesi disimpan di PHP session dengan cookie `sikandang_session`
+  (`HttpOnly`, `SameSite=Lax` di HTTP lokal, `SameSite=None; Secure` di
+  HTTPS). Frontend memanggil API dengan `credentials: "include"`, jadi
+  frontend dan API sebaiknya disajikan dari origin yang sama (lihat
+  `deploy/router.php`).
+- Login Google opsional: isi `GOOGLE_CLIENT_ID`,
+  `GOOGLE_CLIENT_SECRET`, dan `GOOGLE_REDIRECT_URI` di environment
+  server. Belum diisi berarti tombol Google disembunyikan dan login
+  lokal tetap jalan. Langkah setup-nya ada di
+  [backend/README.md](backend/README.md).
+- Data lama sebelum isolasi per pengguna dimigrasi otomatis ke akun
+  admin oleh `backend/db/mongodb/setup.php` setiap deploy, atau manual
+  lewat `php db/mongodb/migrate-user-id.php` (idempotent).
 
 ## Palet Warna
 
@@ -76,7 +92,7 @@ langsung bekerja):
 
 ```bash
 php -S 127.0.0.1:8080 -t frontend deploy/router.php
-# buka http://127.0.0.1:8080/ (diarahkan ke login.html)
+# buka http://127.0.0.1:8080/ (landing page; masuk untuk dashboard)
 ```
 
 Menjalankan backend saja:
@@ -87,4 +103,4 @@ php -S 0.0.0.0:8000 -t backend/public backend/public/router.php
 
 ## Project
 
-Developed for the Database Systems II and Web Programming Basic midterm project at Universitas Darussalam Gontor.
+Developed for the Database Systems II and Web Programming Basic final project at Universitas Darussalam Gontor.
