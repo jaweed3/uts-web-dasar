@@ -8,12 +8,17 @@ if (str_starts_with($uri, '/sikandang/api')) {
     return true;
 }
 
-if ($uri !== '/' && is_file(__DIR__ . '/../frontend' . $uri)) {
-    return false; // file statis frontend
+// HTML selalu segar agar perubahan auth/loader tidak tertahan cache browser.
+if ($uri === '/' || (str_ends_with($uri, '.html') && is_file(__DIR__ . '/../frontend' . $uri))) {
+    $berkas = $uri === '/' ? '/index.html' : $uri;
+    header('Content-Type: text/html; charset=UTF-8');
+    header('Cache-Control: no-store');
+    readfile(__DIR__ . '/../frontend' . $berkas);
+    return true;
 }
 
-if ($uri === '/') {
-    return false; // index.html dari docroot frontend
+if ($uri !== '/' && is_file(__DIR__ . '/../frontend' . $uri)) {
+    return false; // file statis frontend
 }
 
 http_response_code(404);

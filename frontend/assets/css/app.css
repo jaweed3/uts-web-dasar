@@ -497,17 +497,15 @@ dialog.modal[open] {
   }
 }
 
-/* Overlay loading bergaya pixel: ayam berjalan sambil bertelur. */
+/* Halaman loading kosong penuh: hanya ayam pixel jalan & bertelur di tengah. */
 .sikandang-loader {
   position: fixed;
   inset: 0;
   z-index: 9999;
   display: grid;
   place-items: center;
-  padding: 1.5rem;
-  background: rgba(247, 250, 244, 0.97);
-  backdrop-filter: blur(3px);
-  transition: opacity 0.35s ease, visibility 0.35s ease;
+  background: #f7faf4;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
 }
 
 .sikandang-loader.is-hidden {
@@ -516,59 +514,12 @@ dialog.modal[open] {
   pointer-events: none;
 }
 
-.sikandang-loader__card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.4rem;
-  width: 100%;
-  max-width: 26rem;
-  padding: 1.5rem 1.25rem 1.75rem;
-  border: 3px solid #2b2b2b;
-  border-radius: 1rem;
-  background: #fffdf6;
-  box-shadow: 6px 6px 0 rgba(21, 128, 61, 0.22);
-  text-align: center;
-}
-
-.sikandang-loader__card canvas {
+.sikandang-loader canvas {
   display: block;
-  width: 100%;
-  max-width: 24rem;
+  width: min(78vw, 34rem);
   height: auto;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
-  border: 2px solid #d5e0d3;
-  border-radius: 0.5rem;
-  background: #eef6ec;
-}
-
-.sikandang-loader__text {
-  margin-top: 0.75rem;
-  font-family: var(--font-display, Georgia, serif);
-  font-size: 1.05rem;
-  font-weight: 800;
-  color: #1c2a22;
-}
-
-.sikandang-loader__sub {
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: #4f6656;
-}
-
-.sikandang-loader__dots {
-  display: inline-block;
-  width: 1.4em;
-  text-align: left;
-  animation: sikandang-dots 1.2s steps(4, end) infinite;
-  overflow: hidden;
-  vertical-align: bottom;
-}
-
-@keyframes sikandang-dots {
-  0% { width: 0.35em; }
-  100% { width: 1.4em; }
 }
 
 @media (prefers-reduced-motion: reduce) {

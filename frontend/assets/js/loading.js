@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const W = 96;
+  const W = 120;
   const H = 56;
   const GROUND = 46;
   const PIXEL = 2;
@@ -59,17 +59,13 @@
   overlay.className = "sikandang-loader";
   overlay.setAttribute("role", "status");
   overlay.setAttribute("aria-live", "polite");
-  overlay.setAttribute("aria-label", "Memuat data");
+  overlay.setAttribute("aria-label", "Memuat data...");
   overlay.innerHTML =
-    '<div class="sikandang-loader__card">' +
     '<canvas id="sikandang-loader-canvas" width="' +
     W +
     '" height="' +
     H +
-    '" aria-hidden="true"></canvas>' +
-    '<p class="sikandang-loader__text">Memuat data<span class="sikandang-loader__dots">...</span></p>' +
-    '<p class="sikandang-loader__sub">Ayam sedang jalan &amp; bertelur...</p>' +
-    "</div>";
+    '" aria-hidden="true"></canvas>';
 
   document.body.appendChild(overlay);
 
@@ -86,7 +82,7 @@
   let frame = 0;
   let chickenX = -36;
   let groundOffset = 0;
-  const speed = 0.32;
+  const speed = 0.36;
   const eggs = [];
 
   function drawSprite(rows, x, y, scale) {
@@ -108,7 +104,7 @@
   }
 
   function drawEgg(egg) {
-    const alpha = egg.age > 2.2 ? Math.max(0, 1 - (egg.age - 2.2) / 0.9) : 1;
+    const alpha = egg.age > 3 ? Math.max(0, 1 - (egg.age - 3) / 0.8) : 1;
     if (alpha <= 0) {
       return;
     }
@@ -137,7 +133,7 @@
     }
 
     eggTimer += sec;
-    if (eggTimer >= 0.85) {
+    if (eggTimer >= 0.7) {
       eggTimer = 0;
       eggs.push({
         x: chickenX + 6,
@@ -148,12 +144,6 @@
     }
 
     ctx.clearRect(0, 0, W, H);
-
-    // Awan pixel bergerak pelan di langit.
-    ctx.fillStyle = PALETTE.C;
-    const cloudX = Math.round((W - ((now / 90) % (W + 30))) + 10);
-    ctx.fillRect(cloudX, 9, 10, 2);
-    ctx.fillRect(cloudX + 2, 7, 6, 2);
 
     // Tanah & rumput bergeser ke kiri mengikuti langkah ayam.
     for (let x = -12; x < W + 12; x += 12) {
@@ -187,7 +177,7 @@
         }
       }
 
-      if (egg.age > 3.1) {
+      if (egg.age > 3.8) {
         eggs.splice(i, 1);
       } else {
         drawEgg(egg);
