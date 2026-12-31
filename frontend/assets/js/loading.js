@@ -101,11 +101,14 @@
     "Memuat data, klik atau tekan tombol apa saja untuk melewati",
   );
   overlay.innerHTML =
+    '<div class="sikandang-loader-inner">' +
     '<canvas id="sikandang-loader-canvas" width="' +
     W +
     '" height="' +
     H +
-    '" aria-hidden="true"></canvas>';
+    '" aria-hidden="true"></canvas>' +
+    '<p class="sikandang-loader-text">Memuat data...</p>' +
+    "</div>";
 
   document.body.appendChild(overlay);
 
@@ -114,7 +117,10 @@
   ctx.imageSmoothingEnabled = false;
 
   const shownAt = performance.now();
-  const EXTRA_LOADING_MS = 3000;
+  // Loader mengikuti kesiapan data, bukan durasi tetap. Durasi tampil
+  // minimum hanya untuk menghindari kedip (flicker) saat data sangat cepat.
+  const MIN_LOADING_MS = 350;
+  const MAX_LOADING_MS = 10000;
   const LAY_ANIM_MS = 900;
   const LAY_EGG_AT_MS = 280;
   const EGG_DELAY_MS = 5000; // jeda 5 detik setelah animasi bertelur selesai
@@ -272,13 +278,18 @@
     window.setTimeout(() => overlay.remove(), 350);
   }
 
-  // Data selesai dimuat? Tunggu tambahan 3 detik sebelum loading ditutup.
+  // Data selesai dimuat: tutup overlay sekarang juga. Kalau data datang
+  // lebih cepat dari durasi minimum, tunggu sisa minimumnya saja supaya
+  // animasi tidak berkedip. Animasi ayam looping dan fade out kapan pun
+  // data siap, tidak menunggu satu siklus animasi selesai.
   function hide() {
     if (hidden || hideScheduled) {
       return;
     }
     hideScheduled = true;
-    window.setTimeout(removeOverlay, EXTRA_LOADING_MS);
+    const elapsed = performance.now() - shownAt;
+    const sisaMinimum = Math.max(0, MIN_LOADING_MS - elapsed);
+    window.setTimeout(removeOverlay, sisaMinimum);
   }
 
   // Klik atau tekan tombol apa pun untuk melewati loading (klik tidak ditelan).
@@ -286,7 +297,7 @@
   window.addEventListener("keydown", removeOverlay, { once: true });
 
   // Pengaman kalau sebuah halaman lupa memanggil hide().
-  window.setTimeout(removeOverlay, 12000);
+  window.setTimeout(removeOverlay, MAX_LOADING_MS);
 
   window.SiKandangLoader = { hide };
 })();

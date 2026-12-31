@@ -532,6 +532,20 @@ html[data-auth="user"] [data-guest-only] {
   image-rendering: crisp-edges;
 }
 
+.sikandang-loader-inner {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+}
+
+.sikandang-loader-text {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #3f6212;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
