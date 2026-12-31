@@ -526,6 +526,21 @@
         "Berat telur maksimal 1000 kg.",
       );
       valid = false;
+    } else if (
+      Number.isInteger(eggs) &&
+      eggs >= 0 &&
+      (eggs === 0) !== (weight === 0)
+    ) {
+      // Jumlah dan berat telur harus konsisten: keduanya 0 atau
+      // keduanya lebih dari 0, tidak ada panen berbobot tanpa telur.
+      UI.setFieldError(
+        formElement,
+        "berat_telur_kg",
+        eggs === 0
+          ? "Berat telur harus 0 bila jumlah telur 0."
+          : "Berat telur harus lebih dari 0 bila ada telur.",
+      );
+      valid = false;
     }
 
     if (!/^\d{4}-\d{2}-\d{2}$/.test(raw.tanggal)) {

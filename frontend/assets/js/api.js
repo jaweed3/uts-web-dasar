@@ -1142,6 +1142,14 @@
       throw new DataError(message, 422, { berat_telur_kg: message });
     }
 
+    if ((jumlahTelur === 0) !== (beratTelur === 0)) {
+      const message =
+        jumlahTelur === 0
+          ? "Berat telur harus 0 bila jumlah telur 0."
+          : "Berat telur harus lebih dari 0 bila ada telur.";
+      throw new DataError(message, 422, { berat_telur_kg: message });
+    }
+
     if (!/^\d{4}-\d{2}-\d{2}$/.test(tanggal)) {
       throw new DataError(
         "Tanggal wajib diisi dengan format YYYY-MM-DD.",

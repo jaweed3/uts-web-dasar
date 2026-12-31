@@ -115,6 +115,29 @@ class Validator
         return $this;
     }
 
+    /**
+     * Dua field angka harus konsisten: keduanya 0 atau keduanya lebih
+     * dari 0. Dipakai jumlah dan berat telur, supaya tidak ada panen
+     * berbobot tanpa butir telur, atau sebaliknya.
+     */
+    public function zeroTogether(string $fieldA, string $labelA, string $fieldB, string $labelB): self
+    {
+        $a = $this->data[$fieldA] ?? null;
+        $b = $this->data[$fieldB] ?? null;
+
+        if (!is_numeric($a) || !is_numeric($b)) {
+            return $this;
+        }
+
+        if ((float)$a === 0.0 && (float)$b > 0.0) {
+            $this->errors[$fieldB] = "$labelB harus 0 bila $labelA 0";
+        } elseif ((float)$a > 0.0 && (float)$b === 0.0) {
+            $this->errors[$fieldB] = "$labelB harus lebih dari 0 bila $labelA lebih dari 0";
+        }
+
+        return $this;
+    }
+
     public function minLength(string $field, string $label, int $min): self
     {
         $value = $this->data[$field] ?? null;

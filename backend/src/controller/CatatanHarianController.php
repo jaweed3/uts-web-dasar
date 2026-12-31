@@ -50,6 +50,7 @@ class CatatanHarianController
             ->integer('jumlah_telur', 'Jumlah telur', 0, 100000)
             ->required('berat_telur_kg', 'Berat telur')
             ->number('berat_telur_kg', 'Berat telur', 0, 1000)
+            ->zeroTogether('jumlah_telur', 'Jumlah telur', 'berat_telur_kg', 'Berat telur')
             ->required('tanggal', 'Tanggal')
             ->date('tanggal', 'Tanggal')
             ->dateNotAfterToday('tanggal', 'Tanggal');
