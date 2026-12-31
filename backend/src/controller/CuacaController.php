@@ -32,7 +32,6 @@ class CuacaController
         $raw = curl_exec($ch);
         $status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
         $error = curl_error($ch);
-        curl_close($ch);
 
         if ($raw === false || $status !== 200) {
             error_log('[CUACA] gagal ambil data: ' . ($error ?: "HTTP $status"));

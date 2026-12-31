@@ -181,7 +181,6 @@ class GoogleAuthController
 
         $body = curl_exec($ch);
         $status = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
-        curl_close($ch);
 
         if ($body === false || $status !== 200) {
             return null;
@@ -205,7 +204,6 @@ class GoogleAuthController
 
         $body = curl_exec($ch);
         $status = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
-        curl_close($ch);
 
         if ($body === false || $status !== 200) {
             error_log('[GOOGLE OAUTH] token endpoint membalas ' . $status);
