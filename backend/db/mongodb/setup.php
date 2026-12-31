@@ -63,6 +63,23 @@ function pasangIndeks(): void
         ['username' => 1],
         ['unique' => true, 'name' => 'username_unik']
     );
+    // Unik hanya untuk akun yang terhubung Google (field ada).
+    Mongo::collection('users')->createIndex(
+        ['google_sub' => 1],
+        [
+            'unique' => true,
+            'name' => 'google_sub_unik',
+            'partialFilterExpression' => ['google_sub' => ['$exists' => true]],
+        ]
+    );
+    Mongo::collection('users')->createIndex(
+        ['email' => 1],
+        [
+            'unique' => true,
+            'name' => 'email_unik',
+            'partialFilterExpression' => ['email' => ['$exists' => true]],
+        ]
+    );
 
     echo "Indeks siap.\n";
 }

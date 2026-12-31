@@ -31,6 +31,7 @@ require_once __DIR__ . '/repository/RiwayatStokRepository.php';
 require_once __DIR__ . '/repository/UserRepository.php';
 
 require_once __DIR__ . '/controller/AuthController.php';
+require_once __DIR__ . '/controller/GoogleAuthController.php';
 require_once __DIR__ . '/controller/PakanController.php';
 require_once __DIR__ . '/controller/CatatanHarianController.php';
 require_once __DIR__ . '/controller/RiwayatStokController.php';

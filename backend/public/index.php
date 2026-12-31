@@ -18,6 +18,7 @@ if (str_starts_with($path, $prefix)) {
 $path = '/' . trim($path, '/');
 
 $authController    = new AuthController();
+$googleController  = new GoogleAuthController();
 $pakanController   = new PakanController();
 $catatanController = new CatatanHarianController();
 $riwayatController = new RiwayatStokController();
@@ -47,7 +48,13 @@ try {
         $authController->logout();
     } elseif ($method === 'GET' && $path === '/me') {
         $authController->me();
-    } elseif (in_array($path, ['/health', '/login', '/register', '/logout', '/me'], true)) {
+    } elseif ($method === 'GET' && $path === '/auth/google') {
+        $googleController->mulai();
+    } elseif ($method === 'GET' && $path === '/auth/google/callback') {
+        $googleController->callback();
+    } elseif ($method === 'GET' && $path === '/auth/google/status') {
+        $googleController->status();
+    } elseif (in_array($path, ['/health', '/login', '/register', '/logout', '/me', '/auth/google', '/auth/google/callback', '/auth/google/status'], true)) {
         Response::error('Endpoint tidak ditemukan', 404);
     } elseif (!Auth::check()) {
         Response::error('Silakan login terlebih dahulu', 401);

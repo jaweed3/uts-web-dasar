@@ -177,6 +177,41 @@ Catatan: `Access-Control-Allow-Origin` memantulkan `Origin` pemanggil dan
 terkirim saat frontend dan API berbeda origin. Untuk produksi, sajikan
 frontend dan API dari origin yang sama (`deploy/router.php`).
 
+## Login Google (OAuth, Opsional)
+
+Login Google memakai authorization code flow server-side dan hanya aktif
+bila tiga environment variable ini terisi; kosong berarti endpoint
+membalas `503`, tombol "Masuk dengan Google" disembunyikan frontend, dan
+login lokal tetap jalan penuh.
+
+```env
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+GOOGLE_REDIRECT_URI=https://pemweb.wedjaw.my.id/sikandang/api/auth/google/callback
+```
+
+Langkah setup di Google Cloud Console:
+
+1. Buat project, lalu buka **APIs & Services > OAuth consent screen**:
+   tipe External, isi nama aplikasi dan email kontak, scope cukup
+   `openid`, `email`, `profile`. Selama status masih Testing, hanya
+   email yang didaftarkan sebagai test user yang bisa login; publish
+   aplikasi agar semua akun Google bisa masuk.
+2. Buka **APIs & Services > Credentials > Create credentials > OAuth
+   client ID**, tipe **Web application**.
+3. Isi **Authorized redirect URIs** persis:
+   `https://pemweb.wedjaw.my.id/sikandang/api/auth/google/callback`
+4. Salin Client ID dan Client secret ke environment server
+   (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`). Secret jangan pernah
+   masuk repo; yang di-commit hanya `.env.example` tanpa nilai asli.
+
+Endpoint: `GET /auth/google` mulai alur (state anti-CSRF di sesi),
+`GET /auth/google/callback` menerima code dan membuat sesi login yang
+sama seperti login lokal, `GET /auth/google/status` memberi tahu
+frontend apakah tombol Google perlu ditampilkan. Akun Google yang
+emailnya sama dengan akun lokal dihubungkan ke akun itu; email baru
+membuat akun petugas baru dengan data kosong.
+
 ## Status Code
 
 | Code | Arti |

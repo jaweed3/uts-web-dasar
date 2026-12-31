@@ -367,6 +367,12 @@
           "Sesi kamu sudah berakhir. Silakan masuk lagi untuk melanjutkan.",
         tone: "info",
       };
+    } else if (!flash && reason === "google_gagal") {
+      flash = {
+        message:
+          "Login Google tidak selesai. Coba lagi, atau masuk dengan username dan password.",
+        tone: "error",
+      };
     } else if (!flash && reason === "login") {
       flash = {
         message: "Masuk dulu untuk melanjutkan.",
@@ -414,6 +420,21 @@
       window.SiKandangAPI.init()
         .then((info) => setModePill(info))
         .catch(() => setModePill({ mode: "demo" }));
+
+      // Tombol Google hanya muncul bila backend sudah dikonfigurasi.
+      if (typeof window.SiKandangAPI.googleStatus === "function") {
+        window.SiKandangAPI.googleStatus()
+          .then((aktif) => {
+            const wrap = document.getElementById("google-login-wrap");
+            const tombol = document.getElementById("google-login");
+
+            if (aktif && wrap && tombol) {
+              tombol.href = window.SiKandangAPI.googleLoginUrl();
+              wrap.classList.remove("hidden");
+            }
+          })
+          .catch(() => {});
+      }
     }
   }
 

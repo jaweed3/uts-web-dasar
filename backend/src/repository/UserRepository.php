@@ -112,6 +112,79 @@ class UserRepository
         return $hasil->getModifiedCount() > 0;
     }
 
+    public function findByGoogleSub(string $sub): ?array
+    {
+        $dokumen = $this->users()->findOne(['google_sub' => $sub]);
+
+        return $dokumen === null ? null : $this->petakan($dokumen);
+    }
+
+    public function findByEmail(string $email): ?array
+    {
+        $dokumen = $this->users()->findOne(
+            ['email' => strtolower(trim($email))]
+        );
+
+        return $dokumen === null ? null : $this->petakan($dokumen);
+    }
+
+    /** Hubungkan akun lokal yang sudah ada dengan akun Google-nya. */
+    public function linkGoogle(int $idUser, string $sub, string $email): void
+    {
+        $this->users()->updateOne(
+            ['_id' => $idUser],
+            ['$set' => [
+                'google_sub' => $sub,
+                'email' => strtolower(trim($email)),
+                'updated_at' => new UTCDateTime(),
+            ]]
+        );
+    }
+
+    /**
+     * Buat akun baru dari profil Google. Password lokal diisi acak dan
+     * ter-hash supaya akun tetap bisa memakai login lokal setelah reset,
+     * tetapi tidak ada password yang diketahui siapa pun.
+     */
+    public function createGoogle(string $sub, string $email, string $nama): array
+    {
+        $email = strtolower(trim($email));
+        $dasar = preg_replace('/[^a-z0-9_.-]/', '', explode('@', $email)[0]);
+        $dasar = substr($dasar !== '' ? $dasar : 'peternak', 0, 40);
+
+        if (strlen($dasar) < 3) {
+            $dasar = str_pad($dasar, 3, '0');
+        }
+
+        $username = $dasar;
+        $percobaan = 0;
+
+        while ($this->findByUsername($username) !== null) {
+            $percobaan++;
+            $username = $dasar . $percobaan;
+        }
+
+        $sekarang = new UTCDateTime();
+        $id = Mongo::nextId('users');
+
+        $this->users()->insertOne([
+            '_id' => $id,
+            'username' => $username,
+            'password_hash' => password_hash(
+                bin2hex(random_bytes(32)),
+                PASSWORD_BCRYPT
+            ),
+            'nama' => trim($nama) !== '' ? trim($nama) : $username,
+            'role' => 'petugas',
+            'email' => $email,
+            'google_sub' => $sub,
+            'created_at' => $sekarang,
+            'updated_at' => $sekarang,
+        ]);
+
+        return $this->findByGoogleSub($sub);
+    }
+
     public function count(): int
     {
         return $this->users()->countDocuments();

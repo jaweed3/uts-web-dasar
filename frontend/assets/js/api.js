@@ -1401,6 +1401,26 @@
     return (payload && payload.data) || null;
   }
 
+  // Login Google opsional: tombol hanya tampil bila backend terkonfigurasi.
+  async function googleStatus() {
+    await init();
+
+    if (mode !== "api") {
+      return false;
+    }
+
+    try {
+      const payload = await apiRequest("/auth/google/status");
+      return Boolean(payload && payload.data && payload.data.google_aktif);
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function googleLoginUrl() {
+    return `${API_BASE}/auth/google`;
+  }
+
   window.SiKandangAPI = {
     init,
     getInfo,
@@ -1419,6 +1439,8 @@
     deleteCatatan,
     getRiwayat,
     getCuaca,
+    googleStatus,
+    googleLoginUrl,
     resetDemo,
     DataError,
   };

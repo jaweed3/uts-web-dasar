@@ -39,6 +39,9 @@ return [
             'password_hash' => ['bsonType' => 'string', 'minLength' => 20],
             'nama' => ['bsonType' => 'string', 'minLength' => 1, 'maxLength' => 100],
             'role' => ['enum' => ['admin', 'petugas']],
+            // Opsional: hanya terisi untuk akun yang terhubung Google.
+            'email' => ['bsonType' => 'string', 'maxLength' => 254],
+            'google_sub' => ['bsonType' => 'string', 'maxLength' => 255],
         ],
     ],
     'log_stok_pakan' => [

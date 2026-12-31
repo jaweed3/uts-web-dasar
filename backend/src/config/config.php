@@ -35,7 +35,7 @@ function config(): array
 
         // Environment variable asli (dari server/hosting) menang atas .env,
         // supaya deploy tidak wajib membawa file .env.
-        foreach (['MONGO_URI', 'MONGO_DB', 'PORT'] as $kunci) {
+        foreach (['MONGO_URI', 'MONGO_DB', 'PORT', 'GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'GOOGLE_REDIRECT_URI'] as $kunci) {
             $dariEnv = getenv($kunci);
             if ($dariEnv !== false && $dariEnv !== '') {
                 $cache[$kunci] = $dariEnv;
