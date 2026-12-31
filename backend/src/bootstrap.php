@@ -1,5 +1,11 @@
 <?php
 
+// Peringatan PHP tidak boleh tercetak ke respons: satu baris warning
+// merusak JSON, header redirect, dan regenerasi sesi, selain membocorkan
+// path server. Error tetap dicatat ke log.
+ini_set('display_errors', '0');
+ini_set('log_errors', '1');
+
 header('Content-Type: application/json; charset=utf-8');
 
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
