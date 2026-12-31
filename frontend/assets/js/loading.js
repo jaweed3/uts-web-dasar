@@ -9,7 +9,7 @@
   const PALETTE = {
     R: "#e04a3f",
     W: "#fffaf0",
-    O: "#d9c9a8",
+    S: "#d5e0d3",
     K: "#1c2a22",
     Y: "#f2a93b",
     E: "#e8c98f",
@@ -17,42 +17,79 @@
     B: "#b99055",
     G: "#5c9e5b",
     D: "#7a5c3e",
-    C: "#d8e8d5",
   };
 
+  // Ayam bergaya Minecraft: jengger merah, mata hitam, paruh kuning,
+  // pial merah, sayap abu muda, dua kaki bercakar (frame A/B) + pose bertelur.
   const CHICKEN_A = [
-    "..........RR",
-    ".........RRRR",
-    "....OO....WWWW",
-    "...OWWOOOOWWWW",
-    "..OWWWWWWWWWWWK",
-    "..OWWWWWWWWWWWWYY",
-    "...WWWWWWWWWWWWYY",
-    "....WWWWWWWWWW",
-    ".....WWWWWWWW",
-    "......WWWWWW",
-    "......W...W",
-    ".....Y...Y",
-    "....YY...YY",
+    "..........R.R...",
+    "..........RRR...",
+    ".........WWWWW..",
+    ".WW......WWWWW..",
+    ".WWWW....WWWKW..",
+    ".WWWW....WWWWWYY",
+    "..WWWWWWWWWWWWY.",
+    "..WWWWWWWWWWWRR.",
+    "...WWWSSSSWW..R.",
+    "...WWSSSSSWW....",
+    "...WWSSSSSWW....",
+    "...WWSSSSWWW....",
+    "....WWWWWWW.....",
+    "......Y..Y......",
+    "......Y.YYY.....",
+    ".....YYY........",
   ];
 
   const CHICKEN_B = [
-    "..........RR",
-    ".........RRRR",
-    "....OO....WWWW",
-    "...OWWOOOOWWWW",
-    "..OWWWWWWWWWWWK",
-    "..OWWWWWWWWWWWWYY",
-    "...WWWWWWWWWWWWYY",
-    "....WWWWWWWWWW",
-    ".....WWWWWWWW",
-    "......WWWWWW",
-    "......W...W",
-    "......Y...Y",
-    ".....YY...YY",
+    "..........R.R...",
+    "..........RRR...",
+    ".........WWWWW..",
+    ".WW......WWWWW..",
+    ".WWWW....WWWKW..",
+    ".WWWW....WWWWWYY",
+    "..WWWWWWWWWWWWY.",
+    "..WWWWWWWWWWWRR.",
+    "...WWWSSSSWW..R.",
+    "...WWSSSSSWW....",
+    "...WWSSSSSWW....",
+    "...WWSSSSWWW....",
+    "....WWWWWWW.....",
+    "......Y..Y......",
+    ".....YYY.Y......",
+    "........YYY.....",
   ];
 
-  const EGG = [".BBB.", "BEEEB", "BEFFE", "BEFFE", ".BBB."];
+  // Pose jongkok saat bertelur (badan turun 1 px, dua kaki menumpu).
+  const CHICKEN_LAY = [
+    "................",
+    "..........R.R...",
+    "..........RRR...",
+    ".........WWWWW..",
+    ".WW......WWWWW..",
+    ".WWWW....WWWKW..",
+    ".WWWW....WWWWWYY",
+    "..WWWWWWWWWWWWY.",
+    "..WWWWWWWWWWWRR.",
+    "...WWWSSSSWW..R.",
+    "...WWSSSSSWW....",
+    "...WWSSSSSWW....",
+    "...WWSSSSWWW....",
+    "....WWWWWWW.....",
+    "......Y..Y......",
+    ".....YYYYYY.....",
+  ];
+
+  // Telur lebih bulat (7x8, ujung atas-bawah meruncing halus).
+  const EGG = [
+    "..BBB..",
+    ".BEEEB.",
+    "BEFFEEB",
+    "BEFEEEB",
+    "BEEEEEB",
+    "BEEEEEB",
+    ".BEEEB.",
+    "..BBB..",
+  ];
 
   const overlay = document.createElement("div");
   overlay.id = "sikandang-loader";
@@ -75,19 +112,22 @@
 
   const shownAt = performance.now();
   const EXTRA_LOADING_MS = 3000;
-  const EGG_INTERVAL_MS = 2000;
-  const LAY_PAUSE_MS = 550;
-  const chickenX = Math.round((W - 18 * PIXEL) / 2);
+  const LAY_ANIM_MS = 900;
+  const LAY_EGG_AT_MS = 280;
+  const EGG_DELAY_MS = 5000; // jeda 5 detik setelah animasi bertelur selesai
+  const chickenX = Math.round((W - 16 * PIXEL) / 2);
+  const chickenY = GROUND - 16 * PIXEL;
   let hidden = false;
   let hideScheduled = false;
   let raf = 0;
   let last = shownAt;
-  let eggTimer = 1000; // telur pertama muncul ~1 detik setelah halaman dibuka
-  let pauseLeft = 0;
-  let paused = false;
+  let groundOffset = 0;
   let stepTimer = 0;
   let frame = 0;
-  let groundOffset = 0;
+  let layState = "walk"; // walk -> lay -> wait -> lay ...
+  let nextLayIn = 600; // telur pertama tepat setelah ayam mulai terlihat
+  let layElapsed = 0;
+  let eggLaid = false;
   const speed = 0.36;
   const eggs = [];
 
@@ -125,39 +165,47 @@
     const dt = Math.min(48, now - last);
     last = now;
     const sec = dt / 1000;
+    const laying = layState === "lay";
 
-    // Ayam jalan di tempat; tiap 2 detik ia berhenti sejenak untuk bertelur.
-    eggTimer += dt;
-    paused = pauseLeft > 0;
-    if (paused) {
-      pauseLeft = Math.max(0, pauseLeft - dt);
-      frame = 0;
-    } else {
-      groundOffset = (groundOffset + speed * (dt / 16.67)) % 12;
-
-      stepTimer += dt;
-      if (stepTimer >= 150) {
-        stepTimer = 0;
-        frame = frame === 0 ? 1 : 0;
-      }
-
-      if (eggTimer >= EGG_INTERVAL_MS) {
-        eggTimer = 0;
-        pauseLeft = LAY_PAUSE_MS;
-        paused = true;
-        frame = 0;
+    if (laying) {
+      // Ayam berhenti jalan, jongkok, lalu mengeluarkan telur.
+      layElapsed += dt;
+      if (!eggLaid && layElapsed >= LAY_EGG_AT_MS) {
+        eggLaid = true;
         eggs.push({
-          x: chickenX + 12,
-          y: GROUND - 26 + 14,
+          x: chickenX + 10,
+          y: GROUND - 22,
           vy: 0.1,
           age: 0,
         });
+      }
+      if (layElapsed >= LAY_ANIM_MS) {
+        layState = "wait";
+        nextLayIn = EGG_DELAY_MS;
+        layElapsed = 0;
+        eggLaid = false;
+      }
+    } else {
+      nextLayIn -= dt;
+      if (nextLayIn <= 0) {
+        layState = "lay";
+        layElapsed = 0;
+        eggLaid = false;
+        frame = 0;
+      } else {
+        // Jalan di tempat: cuma tanah yang bergeser ke kiri.
+        groundOffset = (groundOffset + speed * (dt / 16.67)) % 12;
+        stepTimer += dt;
+        if (stepTimer >= 150) {
+          stepTimer = 0;
+          frame = frame === 0 ? 1 : 0;
+        }
       }
     }
 
     ctx.clearRect(0, 0, W, H);
 
-    // Tanah & rumput bergeser ke kiri mengikuti langkah ayam.
+    // Tanah & rumput.
     for (let x = -12; x < W + 12; x += 12) {
       const gx = Math.round(x - groundOffset);
       ctx.fillStyle = PALETTE.G;
@@ -171,17 +219,17 @@
     ctx.fillStyle = "#8c6b48";
     ctx.fillRect(0, GROUND, W, 1);
 
-    // Telur jatuh, memantul, ikut bergeser ke kiri bersama tanah, lalu memudar.
+    // Telur jatuh, memantul, ikut tanah saat ayam jalan, lalu memudar.
     for (let i = eggs.length - 1; i >= 0; i -= 1) {
       const egg = eggs[i];
       egg.age += sec;
-      if (!paused) {
+      if (!laying) {
         egg.x -= speed * (dt / 16.67);
       }
       egg.vy += 0.16 * (dt / 16.67);
       egg.y += egg.vy;
 
-      const floor = GROUND - 5;
+      const floor = GROUND - 8;
       if (egg.y >= floor) {
         egg.y = floor;
         if (Math.abs(egg.vy) > 0.45) {
@@ -198,9 +246,13 @@
       }
     }
 
-    // Saat bertelur ayam sedikit jongkok, lalu lanjut jalan di tempat.
-    const bob = paused ? 1 : frame === 0 ? 0 : -1;
-    drawSprite(frame === 0 ? CHICKEN_A : CHICKEN_B, chickenX, GROUND - 26 + bob, PIXEL);
+    const sprite =
+      laying && layElapsed < LAY_ANIM_MS * 0.7
+        ? CHICKEN_LAY
+        : frame === 0
+          ? CHICKEN_A
+          : CHICKEN_B;
+    drawSprite(sprite, chickenX, chickenY, PIXEL);
 
     raf = window.requestAnimationFrame(render);
   }
@@ -217,8 +269,7 @@
     window.setTimeout(() => overlay.remove(), 350);
   }
 
-  // Data selesai dimuat? Tunggu tambahan 3 detik supaya ayam sempat
-  // berhenti bertelur sebelum loading ditutup.
+  // Data selesai dimuat? Tunggu tambahan 3 detik sebelum loading ditutup.
   function hide() {
     if (hidden || hideScheduled) {
       return;
