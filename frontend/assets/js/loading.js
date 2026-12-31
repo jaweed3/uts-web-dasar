@@ -74,13 +74,15 @@
   ctx.imageSmoothingEnabled = false;
 
   const shownAt = performance.now();
+  const EXTRA_LOADING_MS = 5000;
+  const chickenX = Math.round((W - 18 * PIXEL) / 2);
   let hidden = false;
+  let hideScheduled = false;
   let raf = 0;
   let last = shownAt;
   let eggTimer = 0;
   let stepTimer = 0;
   let frame = 0;
-  let chickenX = -36;
   let groundOffset = 0;
   const speed = 0.36;
   const eggs = [];
@@ -120,10 +122,7 @@
     last = now;
     const sec = dt / 1000;
 
-    chickenX += speed * (dt / 16.67);
-    if (chickenX > W + 6) {
-      chickenX = -40;
-    }
+    // Ayam tetap di tempat, hanya tanah yang bergeser ke kiri.
     groundOffset = (groundOffset + speed * (dt / 16.67)) % 12;
 
     stepTimer += dt;
@@ -136,8 +135,8 @@
     if (eggTimer >= 0.7) {
       eggTimer = 0;
       eggs.push({
-        x: chickenX + 6,
-        y: GROUND - 26 + 16,
+        x: chickenX + 12,
+        y: GROUND - 26 + 14,
         vy: 0.1,
         age: 0,
       });
@@ -159,10 +158,11 @@
     ctx.fillStyle = "#8c6b48";
     ctx.fillRect(0, GROUND, W, 1);
 
-    // Telur jatuh, memantul, lalu menghilang perlahan.
+    // Telur jatuh, memantul, ikut bergeser ke kiri bersama tanah, lalu memudar.
     for (let i = eggs.length - 1; i >= 0; i -= 1) {
       const egg = eggs[i];
       egg.age += sec;
+      egg.x -= speed * (dt / 16.67);
       egg.vy += 0.16 * (dt / 16.67);
       egg.y += egg.vy;
 
@@ -173,7 +173,6 @@
           egg.vy = -egg.vy * 0.32;
         } else {
           egg.vy = 0;
-          egg.x -= 0.06 * (dt / 16.67);
         }
       }
 
@@ -192,22 +191,28 @@
 
   raf = window.requestAnimationFrame(render);
 
-  function hide() {
+  function removeOverlay() {
     if (hidden) {
       return;
     }
     hidden = true;
+    overlay.classList.add("is-hidden");
+    window.cancelAnimationFrame(raf);
+    window.setTimeout(() => overlay.remove(), 350);
+  }
 
-    const wait = Math.max(0, 700 - (performance.now() - shownAt));
-    window.setTimeout(() => {
-      overlay.classList.add("is-hidden");
-      window.cancelAnimationFrame(raf);
-      window.setTimeout(() => overlay.remove(), 400);
-    }, wait);
+  // Data selesai dimuat? Tunggu tambahan 5 detik supaya ayam sempat
+  // bertelur beberapa kali sebelum loading ditutup.
+  function hide() {
+    if (hidden || hideScheduled) {
+      return;
+    }
+    hideScheduled = true;
+    window.setTimeout(removeOverlay, EXTRA_LOADING_MS);
   }
 
   // Pengaman kalau sebuah halaman lupa memanggil hide().
-  window.setTimeout(hide, 6000);
+  window.setTimeout(removeOverlay, 12000);
 
   window.SiKandangLoader = { hide };
 })();

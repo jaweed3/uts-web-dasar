@@ -271,7 +271,7 @@
 
     if (!cuaca) {
       cuacaCard.innerHTML =
-        '<p class="text-xs font-medium text-[#74857a]">Data cuaca hanya tersedia saat terhubung ke API (bukan mode demo).</p>';
+        '<p class="text-xs font-medium text-[#74857a]">Masuk terlebih dahulu untuk melihat data cuaca.</p>';
       return;
     }
 

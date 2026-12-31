@@ -49,7 +49,7 @@ try {
         $authController->me();
     } elseif (in_array($path, ['/health', '/login', '/register', '/logout', '/me'], true)) {
         Response::error('Endpoint tidak ditemukan', 404);
-    } elseif ($method !== 'GET' && !Auth::check()) {
+    } elseif (!Auth::check()) {
         Response::error('Silakan login terlebih dahulu', 401);
     } elseif ($method === 'GET' && $path === '/pakan') {
         $pakanController->index();

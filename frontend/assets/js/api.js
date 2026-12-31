@@ -527,6 +527,7 @@
     if (!response.ok || (payload && payload.success === false)) {
       if (
         response.status === 401 &&
+        method !== "GET" &&
         path !== "/login" &&
         path !== "/register" &&
         path !== "/logout" &&
@@ -546,6 +547,18 @@
     }
 
     return payload;
+  }
+
+  // Tamu belum login: data dikembalikan kosong tanpa memicu redirect.
+  async function apiGetOptional(path, fallback) {
+    try {
+      return await apiRequest(path);
+    } catch (error) {
+      if (error && error.status === 401) {
+        return fallback;
+      }
+      throw error;
+    }
   }
 
   function init() {
@@ -814,11 +827,14 @@
     await init();
 
     if (mode === "api") {
-      const payload = await apiRequest("/pakan");
+      const payload = await apiGetOptional("/pakan", { data: [] });
       return asArray(payload && payload.data).map(normalizePakan);
     }
 
     await pause(DEMO_DELAY_MS);
+    if (!getDemoUser()) {
+      return [];
+    }
     return clone(getStore().pakan).sort(
       (a, b) => Number(a.id_pakan) - Number(b.id_pakan),
     );
@@ -1020,13 +1036,16 @@
     await init();
 
     if (mode === "api") {
-      const payload = await apiRequest("/catatan-harian");
+      const payload = await apiGetOptional("/catatan-harian", { data: [] });
       return sortCatatan(
         asArray(payload && payload.data).map(normalizeCatatan),
       );
     }
 
     await pause(DEMO_DELAY_MS);
+    if (!getDemoUser()) {
+      return [];
+    }
     return sortCatatan(clone(getStore().catatan));
   }
 
@@ -1301,13 +1320,16 @@
     await init();
 
     if (mode === "api") {
-      const payload = await apiRequest("/riwayat-stok");
+      const payload = await apiGetOptional("/riwayat-stok", { data: [] });
       return sortRiwayat(
         asArray(payload && payload.data).map(normalizeRiwayat),
       );
     }
 
     await pause(DEMO_DELAY_MS);
+    if (!getDemoUser()) {
+      return [];
+    }
     return sortRiwayat(clone(getStore().riwayat));
   }
 
@@ -1324,7 +1346,7 @@
       return null;
     }
 
-    const payload = await apiRequest("/cuaca");
+    const payload = await apiGetOptional("/cuaca", null);
     return (payload && payload.data) || null;
   }
 
