@@ -11,6 +11,6 @@ class RiwayatStokController
 
     public function index(): void
     {
-        Response::success($this->repo->all());
+        Response::success($this->repo->all(Auth::id()));
     }
 }

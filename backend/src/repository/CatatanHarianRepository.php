@@ -37,11 +37,11 @@ class CatatanHarianRepository
         ];
     }
 
-    public function all(): array
+    public function all(int $userId): array
     {
         $cursor = $this->catatan()->aggregate(array_merge(
             [
-                ['$match' => ['deleted_at' => ['$exists' => false]]],
+                ['$match' => ['user_id' => $userId, 'deleted_at' => ['$exists' => false]]],
                 ['$sort' => ['_id' => -1]],
             ],
             PakanLookup::stages()
@@ -50,10 +50,10 @@ class CatatanHarianRepository
         return array_map(fn (array $d) => $this->petakan($d), iterator_to_array($cursor));
     }
 
-    public function find(int $id): ?array
+    public function find(int $userId, int $id): ?array
     {
         $cursor = $this->catatan()->aggregate(array_merge(
-            [['$match' => ['_id' => $id, 'deleted_at' => ['$exists' => false]]]],
+            [['$match' => ['_id' => $id, 'user_id' => $userId, 'deleted_at' => ['$exists' => false]]]],
             PakanLookup::stages()
         ));
 
@@ -62,11 +62,12 @@ class CatatanHarianRepository
         return $hasil === [] ? null : $this->petakan($hasil[0]);
     }
 
-    private function potongStok(int $idPakan, float $jumlah): array
+    private function potongStok(int $userId, int $idPakan, float $jumlah): array
     {
         $sebelum = $this->pakan()->findOneAndUpdate(
             [
                 '_id' => $idPakan,
+                'user_id' => $userId,
                 'stok_kg' => ['$gte' => $jumlah],
                 'deleted_at' => ['$exists' => false],
             ],
@@ -81,7 +82,7 @@ class CatatanHarianRepository
 
         if ($sebelum === null) {
             $ada = $this->pakan()->countDocuments(
-                ['_id' => $idPakan, 'deleted_at' => ['$exists' => false]],
+                ['_id' => $idPakan, 'user_id' => $userId, 'deleted_at' => ['$exists' => false]],
                 ['limit' => 1]
             ) > 0;
 
@@ -95,10 +96,10 @@ class CatatanHarianRepository
         return $sebelum;
     }
 
-    private function tambahStok(int $idPakan, float $jumlah): ?array
+    private function tambahStok(int $userId, int $idPakan, float $jumlah): ?array
     {
         return $this->pakan()->findOneAndUpdate(
-            ['_id' => $idPakan, 'deleted_at' => ['$exists' => false]],
+            ['_id' => $idPakan, 'user_id' => $userId, 'deleted_at' => ['$exists' => false]],
             [[
                 '$set' => [
                     'stok_kg' => ['$round' => [['$add' => ['$stok_kg', $jumlah]], 2]],
@@ -109,18 +110,19 @@ class CatatanHarianRepository
         );
     }
 
-    public function create(array $data): ?array
+    public function create(int $userId, array $data): ?array
     {
         $idPakan = (int) $data['id_pakan'];
         $jumlah = round((float) $data['jumlah_pakan_kg'], 2);
 
-        $sebelum = $this->potongStok($idPakan, $jumlah);
+        $sebelum = $this->potongStok($userId, $idPakan, $jumlah);
         $stokSebelum = round((float) $sebelum['stok_kg'], 2);
         $idBeri = Mongo::nextId('catatan_harian');
 
         try {
             $this->catatan()->insertOne([
                 '_id' => $idBeri,
+                'user_id' => $userId,
                 'kandang' => (string) $data['kandang'],
                 'id_pakan' => $idPakan,
                 'jumlah_pakan_kg' => $jumlah,
@@ -133,28 +135,30 @@ class CatatanHarianRepository
             ]);
 
             $this->log->catat(
+                $userId,
                 $idPakan,
                 $stokSebelum,
                 $stokSebelum - $jumlah,
                 "Pemberian #$idBeri - Kandang {$data['kandang']}"
             );
         } catch (Throwable $e) {
-            $this->pakan()->updateOne(['_id' => $idPakan], ['$inc' => ['stok_kg' => $jumlah]]);
-            $this->catatan()->deleteOne(['_id' => $idBeri]);
+            $this->pakan()->updateOne(['_id' => $idPakan, 'user_id' => $userId], ['$inc' => ['stok_kg' => $jumlah]]);
+            $this->catatan()->deleteOne(['_id' => $idBeri, 'user_id' => $userId]);
 
             throw $e;
         }
 
-        $dokumen = $this->catatan()->findOne(['_id' => $idBeri]);
+        $dokumen = $this->catatan()->findOne(['_id' => $idBeri, 'user_id' => $userId]);
         $dokumen['nama_pakan'] = (string) $sebelum['nama_pakan'];
 
         return $this->petakan($dokumen);
     }
 
-    public function update(int $id, array $data): ?array
+    public function update(int $userId, int $id, array $data): ?array
     {
         $lama = $this->catatan()->findOne([
             '_id' => $id,
+            'user_id' => $userId,
             'deleted_at' => ['$exists' => false],
         ]);
 
@@ -185,9 +189,10 @@ class CatatanHarianRepository
             $delta = round($jumlahBaru - $jumlahLama, 2);
 
             if ($delta > 0) {
-                $sebelum = $this->potongStok($pakanLamaId, $delta);
+                $sebelum = $this->potongStok($userId, $pakanLamaId, $delta);
                 $stokSebelum = round((float) $sebelum['stok_kg'], 2);
                 $catatanLog[] = [
+                    $userId,
                     $pakanLamaId,
                     $stokSebelum,
                     $stokSebelum - $delta,
@@ -195,7 +200,7 @@ class CatatanHarianRepository
                 ];
             } elseif ($delta < 0) {
                 $tambah = abs($delta);
-                $sebelum = $this->tambahStok($pakanLamaId, $tambah);
+                $sebelum = $this->tambahStok($userId, $pakanLamaId, $tambah);
 
                 if ($sebelum === null) {
                     throw new RuntimeException('pakan tidak ditemukan');
@@ -203,6 +208,7 @@ class CatatanHarianRepository
 
                 $stokSebelum = round((float) $sebelum['stok_kg'], 2);
                 $catatanLog[] = [
+                    $userId,
                     $pakanLamaId,
                     $stokSebelum,
                     $stokSebelum + $tambah,
@@ -211,30 +217,30 @@ class CatatanHarianRepository
             }
 
             try {
-                $this->catatan()->updateOne(['_id' => $id], ['$set' => $perubahan]);
+                $this->catatan()->updateOne(['_id' => $id, 'user_id' => $userId], ['$set' => $perubahan]);
             } catch (Throwable $e) {
                 if ($delta > 0) {
-                    $this->pakan()->updateOne(['_id' => $pakanLamaId], ['$inc' => ['stok_kg' => $delta]]);
+                    $this->pakan()->updateOne(['_id' => $pakanLamaId, 'user_id' => $userId], ['$inc' => ['stok_kg' => $delta]]);
                 } elseif ($delta < 0) {
-                    $this->pakan()->updateOne(['_id' => $pakanLamaId], ['$inc' => ['stok_kg' => -abs($delta)]]);
+                    $this->pakan()->updateOne(['_id' => $pakanLamaId, 'user_id' => $userId], ['$inc' => ['stok_kg' => -abs($delta)]]);
                 }
 
                 throw $e;
             }
         } else {
-            $sebelumBaru = $this->potongStok($pakanBaruId, $jumlahBaru);
-            $sebelumLama = $this->tambahStok($pakanLamaId, $jumlahLama);
+            $sebelumBaru = $this->potongStok($userId, $pakanBaruId, $jumlahBaru);
+            $sebelumLama = $this->tambahStok($userId, $pakanLamaId, $jumlahLama);
 
             if ($sebelumLama === null) {
-                $this->pakan()->updateOne(['_id' => $pakanBaruId], ['$inc' => ['stok_kg' => $jumlahBaru]]);
+                $this->pakan()->updateOne(['_id' => $pakanBaruId, 'user_id' => $userId], ['$inc' => ['stok_kg' => $jumlahBaru]]);
                 throw new RuntimeException('pakan lama tidak ditemukan');
             }
 
             try {
-                $this->catatan()->updateOne(['_id' => $id], ['$set' => $perubahan]);
+                $this->catatan()->updateOne(['_id' => $id, 'user_id' => $userId], ['$set' => $perubahan]);
             } catch (Throwable $e) {
-                $this->pakan()->updateOne(['_id' => $pakanBaruId], ['$inc' => ['stok_kg' => $jumlahBaru]]);
-                $this->pakan()->updateOne(['_id' => $pakanLamaId], ['$inc' => ['stok_kg' => -$jumlahLama]]);
+                $this->pakan()->updateOne(['_id' => $pakanBaruId, 'user_id' => $userId], ['$inc' => ['stok_kg' => $jumlahBaru]]);
+                $this->pakan()->updateOne(['_id' => $pakanLamaId, 'user_id' => $userId], ['$inc' => ['stok_kg' => -$jumlahLama]]);
 
                 throw $e;
             }
@@ -243,12 +249,14 @@ class CatatanHarianRepository
             $stokBaruSebelum = round((float) $sebelumBaru['stok_kg'], 2);
 
             $catatanLog[] = [
+                $userId,
                 $pakanLamaId,
                 $stokLamaSebelum,
                 $stokLamaSebelum + $jumlahLama,
                 "Pembatalan catatan #$id - Kandang {$lama['kandang']}",
             ];
             $catatanLog[] = [
+                $userId,
                 $pakanBaruId,
                 $stokBaruSebelum,
                 $stokBaruSebelum - $jumlahBaru,
@@ -260,13 +268,14 @@ class CatatanHarianRepository
             $this->log->catat(...$baris);
         }
 
-        return $this->find($id);
+        return $this->find($userId, $id);
     }
 
-    public function delete(int $id): bool
+    public function delete(int $userId, int $id): bool
     {
         $lama = $this->catatan()->findOne([
             '_id' => $id,
+            'user_id' => $userId,
             'deleted_at' => ['$exists' => false],
         ]);
 
@@ -276,7 +285,7 @@ class CatatanHarianRepository
 
         $sekarang = new UTCDateTime();
         $ubah = $this->catatan()->updateOne(
-            ['_id' => $id, 'deleted_at' => ['$exists' => false]],
+            ['_id' => $id, 'user_id' => $userId, 'deleted_at' => ['$exists' => false]],
             ['$set' => ['deleted_at' => $sekarang, 'updated_at' => $sekarang]]
         );
 
@@ -286,11 +295,12 @@ class CatatanHarianRepository
 
         $idPakan = (int) $lama['id_pakan'];
         $jumlah = round((float) $lama['jumlah_pakan_kg'], 2);
-        $sebelum = $this->tambahStok($idPakan, $jumlah);
+        $sebelum = $this->tambahStok($userId, $idPakan, $jumlah);
 
         if ($sebelum !== null) {
             $stokSebelum = round((float) $sebelum['stok_kg'], 2);
             $this->log->catat(
+                $userId,
                 $idPakan,
                 $stokSebelum,
                 $stokSebelum + $jumlah,

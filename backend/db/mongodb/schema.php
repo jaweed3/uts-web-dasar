@@ -3,8 +3,9 @@
 return [
     'pakan' => [
         'bsonType' => 'object',
-        'required' => ['nama_pakan', 'stok_kg'],
+        'required' => ['user_id', 'nama_pakan', 'stok_kg'],
         'properties' => [
+            'user_id' => ['bsonType' => ['int', 'long']],
             'nama_pakan' => ['bsonType' => 'string', 'minLength' => 1, 'maxLength' => 100],
             'stok_kg' => ['bsonType' => ['double', 'int', 'long'], 'minimum' => 0],
             'deleted_at' => ['bsonType' => 'date'],
@@ -12,8 +13,9 @@ return [
     ],
     'catatan_harian' => [
         'bsonType' => 'object',
-        'required' => ['kandang', 'id_pakan', 'jumlah_pakan_kg', 'tanggal', 'panen'],
+        'required' => ['user_id', 'kandang', 'id_pakan', 'jumlah_pakan_kg', 'tanggal', 'panen'],
         'properties' => [
+            'user_id' => ['bsonType' => ['int', 'long']],
             'kandang' => ['bsonType' => 'string', 'minLength' => 1, 'maxLength' => 50],
             'id_pakan' => ['bsonType' => ['int', 'long']],
             'jumlah_pakan_kg' => ['bsonType' => ['double', 'int', 'long'], 'minimum' => 0, 'exclusiveMinimum' => true],
@@ -41,8 +43,9 @@ return [
     ],
     'log_stok_pakan' => [
         'bsonType' => 'object',
-        'required' => ['id_pakan', 'stok_sebelum', 'stok_sesudah', 'keterangan', 'tanggal'],
+        'required' => ['user_id', 'id_pakan', 'stok_sebelum', 'stok_sesudah', 'keterangan', 'tanggal'],
         'properties' => [
+            'user_id' => ['bsonType' => ['int', 'long']],
             'id_pakan' => ['bsonType' => ['int', 'long']],
             'stok_sebelum' => ['bsonType' => ['double', 'int', 'long'], 'minimum' => 0],
             'stok_sesudah' => ['bsonType' => ['double', 'int', 'long'], 'minimum' => 0],

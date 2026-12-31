@@ -18,9 +18,10 @@ class PakanRepository
         return Mongo::collection('pakan');
     }
 
-    private function filterAktif(): array
+    /** Semua query pakan dibatasi pemiliknya: data user lain tidak terlihat. */
+    private function filterAktif(int $userId): array
     {
-        return ['deleted_at' => ['$exists' => false]];
+        return ['user_id' => $userId, 'deleted_at' => ['$exists' => false]];
     }
 
     private function petakan(array $dokumen): array
@@ -32,27 +33,28 @@ class PakanRepository
         ];
     }
 
-    public function all(): array
+    public function all(int $userId): array
     {
-        $cursor = $this->pakan()->find($this->filterAktif(), ['sort' => ['_id' => 1]]);
+        $cursor = $this->pakan()->find($this->filterAktif($userId), ['sort' => ['_id' => 1]]);
 
         return array_map(fn (array $d) => $this->petakan($d), iterator_to_array($cursor));
     }
 
-    public function find(int $id): ?array
+    public function find(int $userId, int $id): ?array
     {
-        $dokumen = $this->pakan()->findOne(['_id' => $id] + $this->filterAktif());
+        $dokumen = $this->pakan()->findOne(['_id' => $id] + $this->filterAktif($userId));
 
         return $dokumen === null ? null : $this->petakan($dokumen);
     }
 
-    public function create(string $namaPakan, float $stokAwal): array
+    public function create(int $userId, string $namaPakan, float $stokAwal): array
     {
         $id = Mongo::nextId('pakan');
         $sekarang = new UTCDateTime();
 
         $this->pakan()->insertOne([
             '_id' => $id,
+            'user_id' => $userId,
             'nama_pakan' => $namaPakan,
             'stok_kg' => round($stokAwal, 2),
             'created_at' => $sekarang,
@@ -60,18 +62,18 @@ class PakanRepository
         ]);
 
         if ($stokAwal > 0) {
-            $this->log->catat($id, 0.0, $stokAwal, "Stok awal $namaPakan");
+            $this->log->catat($userId, $id, 0.0, $stokAwal, "Stok awal $namaPakan");
         }
 
-        return $this->find($id);
+        return $this->find($userId, $id);
     }
 
-    public function update(int $id, ?string $namaPakan, ?float $tambahStok): void
+    public function update(int $userId, int $id, ?string $namaPakan, ?float $tambahStok): void
     {
         $tambahan = round($tambahStok ?? 0.0, 2);
 
         $sebelum = $this->pakan()->findOneAndUpdate(
-            ['_id' => $id] + $this->filterAktif(),
+            ['_id' => $id] + $this->filterAktif($userId),
             [[
                 '$set' => [
                     'nama_pakan' => $namaPakan === null
@@ -87,6 +89,7 @@ class PakanRepository
         if ($sebelum !== null && $tambahan > 0) {
             $stokSebelum = round((float) $sebelum['stok_kg'], 2);
             $this->log->catat(
+                $userId,
                 $id,
                 $stokSebelum,
                 $stokSebelum + $tambahan,
@@ -95,20 +98,20 @@ class PakanRepository
         }
     }
 
-    public function dipakaiDiCatatan(int $id): bool
+    public function dipakaiDiCatatan(int $userId, int $id): bool
     {
         return Mongo::collection('catatan_harian')->countDocuments(
-            ['id_pakan' => $id, 'deleted_at' => ['$exists' => false]],
+            ['user_id' => $userId, 'id_pakan' => $id, 'deleted_at' => ['$exists' => false]],
             ['limit' => 1]
         ) > 0;
     }
 
-    public function delete(int $id): int
+    public function delete(int $userId, int $id): int
     {
         $sekarang = new UTCDateTime();
 
         $hasil = $this->pakan()->updateOne(
-            ['_id' => $id] + $this->filterAktif(),
+            ['_id' => $id] + $this->filterAktif($userId),
             ['$set' => ['deleted_at' => $sekarang, 'updated_at' => $sekarang]]
         );
 

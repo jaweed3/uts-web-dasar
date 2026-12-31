@@ -47,13 +47,13 @@ class RiwayatStokRepository
         return array_map(fn (array $d) => $this->petakan($d), iterator_to_array($cursor));
     }
 
-    public function all(): array
+    public function all(int $userId): array
     {
-        return $this->ambil([]);
+        return $this->ambil(['user_id' => $userId]);
     }
 
-    public function byPakan(int $idPakan): array
+    public function byPakan(int $userId, int $idPakan): array
     {
-        return $this->ambil(['id_pakan' => $idPakan]);
+        return $this->ambil(['user_id' => $userId, 'id_pakan' => $idPakan]);
     }
 }

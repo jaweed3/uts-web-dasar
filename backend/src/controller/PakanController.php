@@ -11,7 +11,7 @@ class PakanController
 
     public function index(): void
     {
-        Response::success($this->repo->all());
+        Response::success($this->repo->all(Auth::id()));
     }
 
     public function store(): void
@@ -42,6 +42,7 @@ class PakanController
 
         try {
             $pakan = $this->repo->create(
+                Auth::id(),
                 trim((string) $body['nama_pakan']),
                 (float) $body['stok_kg']
             );
@@ -60,7 +61,7 @@ class PakanController
 
     public function show(int $id): void
     {
-        $pakan = $this->repo->find($id);
+        $pakan = $this->repo->find(Auth::id(), $id);
 
         if ($pakan === null) {
             Response::error('Pakan tidak ditemukan', 404);
@@ -71,7 +72,7 @@ class PakanController
 
     public function update(int $id): void
     {
-        if ($this->repo->find($id) === null) {
+        if ($this->repo->find(Auth::id(), $id) === null) {
             Response::error('Pakan tidak ditemukan', 404);
             return;
         }
@@ -138,7 +139,7 @@ class PakanController
         }
 
         try {
-            $this->repo->update($id, $namaPakan, $tambahStok);
+            $this->repo->update(Auth::id(), $id, $namaPakan, $tambahStok);
         } catch (MongoDB\Driver\Exception\BulkWriteException $e) {
             if ($e->getCode() === 11000) {
                 Response::error('Nama pakan sudah ada', 422, ['nama_pakan' => 'Nama pakan sudah ada']);
@@ -148,24 +149,24 @@ class PakanController
             throw $e;
         }
 
-        Response::success($this->repo->find($id), 'Data pakan berhasil diperbarui');
+        Response::success($this->repo->find(Auth::id(), $id), 'Data pakan berhasil diperbarui');
     }
 
 
     public function destroy(int $id): void
     {
-        if ($this->repo->find($id) === null) {
+        if ($this->repo->find(Auth::id(), $id) === null) {
             Response::error('Pakan tidak ditemukan', 404);
             return;
         }
 
         // Pengganti foreign key constraint: cek manual sebelum hapus.
-        if ($this->repo->dipakaiDiCatatan($id)) {
+        if ($this->repo->dipakaiDiCatatan(Auth::id(), $id)) {
             Response::error('pakan sudah dipakai di catatan, tidak bisa dihapus', 422);
             return;
         }
 
-        $this->repo->delete($id);
+        $this->repo->delete(Auth::id(), $id);
 
         Response::success(null, 'Pakan berhasil dihapus');
     }

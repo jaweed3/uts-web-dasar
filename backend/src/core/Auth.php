@@ -75,6 +75,14 @@ class Auth
         return self::user() !== null;
     }
 
+    /** ID user yang sedang login, dipakai membatasi semua query data. */
+    public static function id(): ?int
+    {
+        $user = self::user();
+
+        return $user === null ? null : (int) $user['id_user'];
+    }
+
     public static function logout(): void
     {
         self::start();

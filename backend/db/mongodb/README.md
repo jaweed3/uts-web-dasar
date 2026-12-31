@@ -8,7 +8,8 @@ aplikasi.
 
 | File | Isi |
 | --- | --- |
-| `setup.php` | orkestrator: koleksi, validator, indeks, seed (idempotent) |
+| `setup.php` | orkestrator: koleksi, validator, indeks, seed, migrasi user_id (idempotent) |
+| `migrate-user-id.php` | assign dokumen lama tanpa `user_id` ke admin (idempotent) |
 | `schema.php` | validator `$jsonSchema` per koleksi |
 | `seed.php` | data seed pakan + admin |
 | `cli.php` | guard CLI + pemuat kode aplikasi |
@@ -60,9 +61,10 @@ disebut di laporan.
 
 | Koleksi | Indeks | Alasan |
 | --- | --- | --- |
-| `pakan` | `nama_pakan` unik (partial: `deleted_at: null`) | cegah nama pakan aktif ganda, nama lama boleh dipakai lagi setelah soft delete |
-| `catatan_harian` | `id_pakan` | cek pakan terpakai sebelum hapus, `$lookup` |
-| `catatan_harian` | `tanggal` menurun | daftar catatan terbaru |
+| `pakan` | `user_id`, `nama_pakan` unik (partial: `deleted_at: null`) | nama pakan unik per pemilik, dua user boleh nama sama |
+| `catatan_harian` | `user_id`, `id_pakan` | cek pakan terpakai sebelum hapus, `$lookup` |
+| `catatan_harian` | `user_id`, `tanggal` menurun | daftar catatan terbaru milik user |
+| `log_stok_pakan` | `user_id`, `_id` menurun | riwayat stok milik user |
 | `log_stok_pakan` | `id_pakan`, `_id` menurun | riwayat per pakan |
 
 ## Validasi dan users
@@ -83,3 +85,20 @@ disebut di laporan.
 - Sesi HTTP dikelola `src/core/Auth.php` (PHP session + cookie
   `sikandang_session`), bukan disimpan di MongoDB.
 - Uji manual: `php db/mongodb/test-users.php`.
+
+## Isolasi data per user
+
+Setiap dokumen `pakan`, `catatan_harian`, dan `log_stok_pakan` membawa
+`user_id` pemiliknya. Semua query repository dibatasi `user_id` dari sesi
+login, jadi user lain tidak bisa membaca, mengubah, atau menghapus data
+yang bukan miliknya; ID tebakan milik orang lain dibalas `404` sama
+seperti data tidak ada. Akun baru mulai dengan data kosong.
+
+Data lama sebelum isolasi tidak punya `user_id`. `setup.php` menjalankan
+migrasi idempotent setiap deploy: dokumen tanpa `user_id` di-assign ke
+user admin pertama, sehingga data demo tetap tampil di akun admin.
+Menjalankannya manual juga bisa:
+
+```bash
+php db/mongodb/migrate-user-id.php
+```

@@ -13,7 +13,7 @@ class CatatanHarianController
 
     public function index(): void
     {
-        Response::success($this->repo->all());
+        Response::success($this->repo->all(Auth::id()));
     }
 
     private function bacaBody(): array
@@ -75,13 +75,13 @@ class CatatanHarianController
             return;
         }
 
-        if ($this->pakanRepo->find($data['id_pakan']) === null) {
+        if ($this->pakanRepo->find(Auth::id(), $data['id_pakan']) === null) {
             Response::error('Pakan tidak ditemukan', 404);
             return;
         }
 
         try {
-            $hasil = $this->repo->create($data);
+            $hasil = $this->repo->create(Auth::id(), $data);
         } catch (StokTidakCukupException $e) {
             Response::error($e->getMessage(), 422);
             return;
@@ -92,7 +92,7 @@ class CatatanHarianController
 
     public function update(int $id): void
     {
-        if ($this->repo->find($id) === null) {
+        if ($this->repo->find(Auth::id(), $id) === null) {
             Response::error('Catatan harian tidak ditemukan', 404);
             return;
         }
@@ -102,13 +102,13 @@ class CatatanHarianController
             return;
         }
 
-        if ($this->pakanRepo->find($data['id_pakan']) === null) {
+        if ($this->pakanRepo->find(Auth::id(), $data['id_pakan']) === null) {
             Response::error('Pakan tidak ditemukan', 404);
             return;
         }
 
         try {
-            $hasil = $this->repo->update($id, $data);
+            $hasil = $this->repo->update(Auth::id(), $id, $data);
         } catch (StokTidakCukupException $e) {
             Response::error($e->getMessage(), 422);
             return;
@@ -131,7 +131,7 @@ class CatatanHarianController
 
     public function destroy(int $id): void
     {
-        if (!$this->repo->delete($id)) {
+        if (!$this->repo->delete(Auth::id(), $id)) {
             Response::error('Catatan harian tidak ditemukan', 404);
             return;
         }
