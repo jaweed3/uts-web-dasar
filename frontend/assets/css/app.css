@@ -211,8 +211,12 @@ dialog.modal[open] {
   max-height: calc(100dvh - 2rem);
   overflow-y: auto;
   overscroll-behavior: contain;
-  /* Nama pakan panjang di teks konfirmasi membungkus di dalam modal,
-     tidak melebar keluar layar. */
+}
+
+/* Nama pakan panjang di teks konfirmasi membungkus di dalam modal,
+   tidak melebar keluar layar. Berlaku untuk semua dialog, termasuk
+   modal hapus yang wadahnya tidak memakai .modal-scroll. */
+dialog.modal {
   overflow-wrap: anywhere;
   word-break: break-word;
 }
